@@ -99,8 +99,6 @@ export function Acompanhamento({ lojas }: { lojas: Loja[] }) {
         </p>
         {pedido.pagamento.trocoPara !== null && <p className="text-sm text-suave">Troco para {reais(pedido.pagamento.trocoPara)}</p>}
       </div>
-
-      <p className="text-sm text-suave">Em construção: o pedido é registrado, mas o painel da loja ainda não o recebe.</p>
     </div>
   );
 }

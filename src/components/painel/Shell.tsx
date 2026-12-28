@@ -1,13 +1,17 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { createContext, useContext, useMemo } from "react";
-import { useLojas, useProdutos } from "@/lib/services/ajustes";
-import { sair, useLojaLogada } from "@/lib/services/painel";
-import { useMontado } from "@/lib/useMontado";
-import type { Loja, Produto } from "@/lib/types";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { chamar } from "./chamar";
+import { principal } from "./estilos";
+import { sair } from "@/lib/actions/auth";
+import { meuPainel } from "@/lib/actions/loja";
+import type { Loja, Produto, SituacaoCadastro } from "@/lib/types";
 
-const Contexto = createContext<{ loja: Loja; produtos: Produto[] } | null>(null);
+type Dados = { loja: Loja; produtos: Produto[]; situacaoCadastro: SituacaoCadastro };
+type Painel = Dados & { mudarLoja: (parte: Partial<Loja>) => void; mudarProdutos: (f: (atual: Produto[]) => Produto[]) => void };
+
+const Contexto = createContext<Painel | null>(null);
 
 export function usePainel() {
   const valor = useContext(Contexto);
@@ -22,39 +26,59 @@ const ABAS = [
   ["/painel/loja", "Loja"],
 ] as const;
 
-export function Shell(props: { lojas: Loja[]; produtos: Produto[]; children: React.ReactNode }) {
-  const lojas = useLojas(props.lojas);
-  const todos = useProdutos(props.produtos);
-  const slug = useLojaLogada();
-  const montado = useMontado();
-  const rota = usePathname();
+function Area({ children, rota }: { children: React.ReactNode; rota: string }) {
+  const [dados, setDados] = useState<Dados | null>(null);
+  const [erro, setErro] = useState("");
 
-  const loja = lojas.find((l) => l.slug === slug);
-  const produtos = useMemo(() => todos.filter((p) => p.lojaSlug === slug), [todos, slug]);
+  const carregar = useCallback(async () => {
+    const r = await chamar(meuPainel);
+    if (!r.ok) return setErro(r.mensagem);
+    setErro("");
+    setDados({ loja: r.loja, produtos: r.produtos, situacaoCadastro: r.situacaoCadastro });
+  }, []);
 
-  if (rota === "/painel/entrar") return <>{props.children}</>;
-  if (!montado) return <p className="p-6 text-suave">Carregando…</p>;
-  if (!loja) {
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- busca inicial: o estado só muda depois da resposta
+    carregar();
+  }, [carregar]);
+
+  if (!dados) {
     return (
-      <main className="mx-auto max-w-xl p-6">
-        <h1 className="font-titulo text-3xl font-extrabold">Entre para ver o painel</h1>
-        <Link href="/painel/entrar" className="mt-4 inline-flex min-h-12 items-center rounded-full bg-azul px-6 font-semibold text-white">Entrar</Link>
+      <main className="p-6">
+        <p className="text-suave">{erro || "Carregando…"}</p>
+        {erro && <button type="button" className={`${principal} mt-3`} onClick={carregar}>Tentar de novo</button>}
       </main>
     );
   }
 
+  const painel: Painel = {
+    ...dados,
+    mudarLoja: (parte) => setDados((d) => d && { ...d, loja: { ...d.loja, ...parte } }),
+    mudarProdutos: (f) => setDados((d) => d && { ...d, produtos: f(d.produtos) }),
+  };
+
+  async function encerrar() {
+    try {
+      await sair();
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- recarga completa de propósito: a sessão mudou
+      window.location.assign("/painel/entrar");
+    } catch {
+      setErro("Sem conexão: não foi possível sair.");
+    }
+  }
+
   return (
-    <Contexto value={{ loja, produtos }}>
+    <Contexto value={painel}>
       <header className="bg-tinta text-white">
         <div className="mx-auto max-w-5xl px-4">
           <div className="flex items-center justify-between gap-3 pt-2">
-            <p className="font-titulo text-xl font-bold">{loja.nome}</p>
-            <button type="button" onClick={sair} className="min-h-11 text-sm font-semibold underline">Sair</button>
+            <p className="font-titulo text-xl font-bold">{dados.loja.nome}</p>
+            <button type="button" onClick={encerrar} className="min-h-11 text-sm font-semibold underline">Sair</button>
           </div>
-          <nav className="flex gap-1">
+          <nav className="flex gap-1 overflow-x-auto">
             {ABAS.map(([href, nome]) => (
               <Link key={href} href={href} aria-current={rota === href ? "page" : undefined}
-                className="min-h-11 rounded-t-xl px-4 py-2.5 font-semibold aria-[current=page]:bg-fundo aria-[current=page]:text-tinta">
+                className="min-h-11 rounded-t-xl px-3 py-2.5 font-semibold aria-[current=page]:bg-fundo aria-[current=page]:text-tinta sm:px-4">
                 {nome}
               </Link>
             ))}
@@ -62,11 +86,21 @@ export function Shell(props: { lojas: Loja[]; produtos: Produto[]; children: Rea
         </div>
       </header>
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-5">
-        <p className="mb-4 rounded-xl bg-amarelo p-3 text-sm">
-          Demonstração: o que você altera aqui fica só neste aparelho e ainda não chega à vitrine. Pedidos novos de clientes também não aparecem aqui.
-        </p>
-        {props.children}
+        {erro && <p role="alert" className="mb-4 rounded-xl bg-amarelo p-3">{erro}</p>}
+        {dados.situacaoCadastro !== "aprovada" && (
+          <p className="mb-4 rounded-xl bg-amarelo p-3">
+            {dados.situacaoCadastro === "pendente"
+              ? "Sua loja está aguardando aprovação. Você já pode montar o cardápio; ela aparece na vitrine depois de aprovada."
+              : "Sua loja está bloqueada e não aparece na vitrine. Fale com o administrador."}
+          </p>
+        )}
+        {children}
       </main>
     </Contexto>
   );
+}
+
+export function Shell({ children }: { children: React.ReactNode }) {
+  const rota = usePathname();
+  return rota === "/painel/entrar" ? <>{children}</> : <Area rota={rota}>{children}</Area>;
 }

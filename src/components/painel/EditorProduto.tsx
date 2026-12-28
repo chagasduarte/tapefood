@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { CampoFoto } from "./Foto";
 import { campo, deCentavos, paraCentavos, principal, secundario } from "./estilos";
 import type { Produto } from "@/lib/types";
 
@@ -11,7 +12,8 @@ export function EditorProduto({ produto, lojaSlug, secoes, aoSalvar, aoFechar }:
   produto: Produto | null;
   lojaSlug: string;
   secoes: string[];
-  aoSalvar: (p: Produto) => void;
+  /** devolve o texto do erro, ou "" se salvou */
+  aoSalvar: (p: Produto) => Promise<string>;
   aoFechar: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -22,12 +24,15 @@ export function EditorProduto({ produto, lojaSlug, secoes, aoSalvar, aoFechar }:
   const [grupos, setGrupos] = useState<Grupo[]>(() =>
     (produto?.grupos ?? []).map((g) => ({ id: g.id, nome: g.nome, obrigatorio: g.min > 0, max: g.max, opcoes: g.opcoes.map((o) => ({ ...o, preco: deCentavos(o.preco) })) })));
   const [erro, setErro] = useState("");
+  const [fotoUrl, setFotoUrl] = useState(produto?.fotoUrl);
+  const [enviandoFoto, setEnviandoFoto] = useState(false);
+  const [salvando, setSalvando] = useState(false);
 
   useEffect(() => ref.current?.showModal(), []);
 
   const mudarGrupo = (id: string, parte: Partial<Grupo>) => setGrupos((gs) => gs.map((g) => (g.id === id ? { ...g, ...parte } : g)));
 
-  function salvar(e: React.FormEvent) {
+  async function salvar(e: React.FormEvent) {
     e.preventDefault();
     const valor = paraCentavos(preco);
     const problema =
@@ -37,8 +42,11 @@ export function EditorProduto({ produto, lojaSlug, secoes, aoSalvar, aoFechar }:
       (grupos.some((g) => !g.nome.trim() || !g.opcoes.length) && "Cada grupo precisa de nome e de ao menos uma opção.") ||
       (grupos.some((g) => g.opcoes.some((o) => !o.nome.trim() || Number.isNaN(paraCentavos(o.preco || "0")))) && "Confira o nome e o preço das opções.");
     if (problema) return setErro(problema);
-    aoSalvar({
+    setErro("");
+    setSalvando(true);
+    const falhou = await aoSalvar({
       ...produto,
+      fotoUrl,
       id: produto?.id ?? novoId(),
       lojaSlug,
       nome: nome.trim(),
@@ -53,6 +61,8 @@ export function EditorProduto({ produto, lojaSlug, secoes, aoSalvar, aoFechar }:
         opcoes: g.opcoes.map((o) => ({ id: o.id, nome: o.nome.trim(), preco: paraCentavos(o.preco || "0") })),
       })),
     });
+    setSalvando(false);
+    if (falhou) return setErro(falhou);
     ref.current?.close();
   }
 
@@ -67,6 +77,8 @@ export function EditorProduto({ produto, lojaSlug, secoes, aoSalvar, aoFechar }:
         </label>
         <label className="block font-semibold">Descrição<input value={descricao} onChange={(e) => setDescricao(e.target.value)} maxLength={140} className={campo} /></label>
         <label className="block font-semibold">Preço (R$)<input inputMode="decimal" value={preco} onChange={(e) => setPreco(e.target.value)} className={campo} /></label>
+
+        <CampoFoto url={fotoUrl} rotulo="Foto" aoMudar={setFotoUrl} aoEnviar={setEnviandoFoto} />
 
         {grupos.map((g) => (
           <fieldset key={g.id} className="space-y-2 rounded-2xl border border-linha p-3">
@@ -93,7 +105,7 @@ export function EditorProduto({ produto, lojaSlug, secoes, aoSalvar, aoFechar }:
 
         {erro && <p role="alert" className="rounded-xl bg-amarelo p-3">{erro}</p>}
         <div className="flex gap-3 pt-2">
-          <button type="submit" className={principal}>Salvar produto</button>
+          <button type="submit" disabled={salvando || enviandoFoto} className={`${principal} disabled:opacity-60`}>Salvar produto</button>
           <button type="button" onClick={() => ref.current?.close()} className="min-h-11 font-semibold underline">Fechar sem salvar</button>
         </div>
       </form>

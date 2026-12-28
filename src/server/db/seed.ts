@@ -3,6 +3,7 @@ import { loadEnvConfig } from "@next/env";
 import { lojas, produtos } from "../../lib/mock/dados";
 import { conectar } from "./conexao";
 import * as t from "./schema";
+import { criarLojistasDeTeste } from "./seed-lojistas";
 
 async function main() {
   loadEnvConfig(process.cwd());
@@ -39,6 +40,7 @@ async function main() {
         }
       });
     }
+    await criarLojistasDeTeste(db);
     console.log("Seed concluído.");
   } finally {
     await cliente.end();

@@ -1,6 +1,6 @@
 import "server-only";
-import { and, asc, count, desc, eq, gt, inArray, max, notInArray } from "drizzle-orm";
-import type { EntradaPedido, PedidoPublico, ResultadoPedido } from "@/lib/types";
+import { and, asc, count, desc, eq, gt, inArray, max, notInArray, type SQL } from "drizzle-orm";
+import type { EntradaPedido, Pedido, PedidoPublico, ResultadoPedido } from "@/lib/types";
 import { banco } from "../db";
 import * as t from "../db/schema";
 import { calcularPedido } from "../dominio/pedido";
@@ -21,9 +21,10 @@ export async function gravarPedido(entrada: EntradaPedido, agora = new Date()): 
       .where(and(eq(t.pedido.chaveIdempotencia, entrada.chaveIdempotencia), eq(t.pedido.lojaId, linha.id)));
     if (repetido) return { ok: true, pedidoId: repetido.id };
 
-    const [loja] = await consultarLojas(tx, entrada.lojaSlug);
+    const aprovada = eq(t.loja.situacaoCadastro, "aprovada");
+    const [loja] = await consultarLojas(tx, and(eq(t.loja.id, linha.id), aprovada));
     if (!loja) return { ok: false, erro: "DADOS_INVALIDOS" };
-    const calculo = calcularPedido(entrada, loja, await consultarProdutos(tx, loja.slug), agora);
+    const calculo = calcularPedido(entrada, loja, await consultarProdutos(tx, eq(t.loja.id, linha.id)), agora);
     if (!calculo.ok) return calculo;
 
     const [{ abertos }] = await tx.select({ abertos: count() }).from(t.pedido).where(and(
@@ -76,19 +77,20 @@ export async function gravarPedido(entrada: EntradaPedido, agora = new Date()): 
   });
 }
 
-/** O que quem tem o link vê. Telefone, sobrenome, rua e número não saem daqui. */
-export async function buscarPedidosPublicos(ids: string[]): Promise<PedidoPublico[]> {
-  if (!ids.length) return [];
+/** Lê pedidos com os itens, no formato do painel (com os dados do cliente). Do mais novo para o mais antigo. */
+export async function lerPedidos(onde: SQL | undefined, limite = 500): Promise<Pedido[]> {
   const linhas = await banco()
     .select({ pedido: t.pedido, lojaSlug: t.loja.slug })
     .from(t.pedido)
     .innerJoin(t.loja, eq(t.pedido.lojaId, t.loja.id))
-    .where(inArray(t.pedido.id, ids))
-    .orderBy(desc(t.pedido.criadoEm));
+    .where(onde)
+    .orderBy(desc(t.pedido.criadoEm))
+    .limit(limite);
   if (!linhas.length) return [];
   const itens = await banco().select().from(t.pedidoItem)
     .where(inArray(t.pedidoItem.pedidoId, linhas.map((l) => l.pedido.id)))
     .orderBy(asc(t.pedidoItem.ordem));
+  const porPedido = Map.groupBy(itens, (i) => i.pedidoId);
 
   return linhas.map(({ pedido: p, lojaSlug }) => ({
     id: p.id,
@@ -96,10 +98,12 @@ export async function buscarPedidosPublicos(ids: string[]): Promise<PedidoPublic
     criadoEm: p.criadoEm.toISOString(),
     lojaSlug,
     lojaNome: p.lojaNome,
-    primeiroNome: p.clienteNome?.split(" ")[0] ?? "",
-    entrega: p.tipoEntrega === "retirada" ? { tipo: "retirada" } : { tipo: "entrega", bairro: p.bairro ?? "" },
+    cliente: { nome: p.clienteNome ?? "", telefone: p.clienteTelefone ?? "" },
+    entrega: p.tipoEntrega === "retirada"
+      ? { tipo: "retirada" }
+      : { tipo: "entrega", endereco: { rua: p.rua ?? "", numero: p.numeroEndereco ?? "", bairro: p.bairro ?? "", referencia: p.referencia ?? "" } },
     pagamento: { forma: p.formaPagamento, trocoPara: p.trocoPara },
-    itens: itens.filter((i) => i.pedidoId === p.id).map((i) => ({
+    itens: (porPedido.get(p.id) ?? []).map((i) => ({
       id: i.id,
       produtoId: i.produtoId,
       nome: i.nome,
@@ -114,6 +118,16 @@ export async function buscarPedidosPublicos(ids: string[]): Promise<PedidoPublic
     total: p.total,
     status: p.status,
     ...(p.motivoCancelamento && { motivoCancelamento: p.motivoCancelamento }),
+  }));
+}
+
+/** O que quem tem o link vê. Telefone, sobrenome, rua e número não saem daqui. */
+export async function buscarPedidosPublicos(ids: string[]): Promise<PedidoPublico[]> {
+  if (!ids.length) return [];
+  return (await lerPedidos(inArray(t.pedido.id, ids))).map(({ cliente, entrega, ...pedido }) => ({
+    ...pedido,
+    primeiroNome: cliente.nome.split(" ")[0],
+    entrega: entrega.tipo === "retirada" ? entrega : { tipo: "entrega", bairro: entrega.endereco.bairro },
   }));
 }
 

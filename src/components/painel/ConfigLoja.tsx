@@ -2,7 +2,9 @@
 import { useState } from "react";
 import { usePainel } from "./Shell";
 import { campo, deCentavos, paraCentavos, principal, secundario } from "./estilos";
-import { salvarLoja } from "@/lib/services/ajustes";
+import { chamar } from "./chamar";
+import { CampoFoto } from "./Foto";
+import { pausarLoja, salvarLoja } from "@/lib/actions/loja";
 import { situacao } from "@/lib/horario";
 import { useAgora } from "@/lib/useAgora";
 import type { FormaPagamento, Loja } from "@/lib/types";
@@ -19,9 +21,17 @@ function Pausa({ loja }: { loja: Loja }) {
   const agora = useAgora();
   const status = agora ? situacao(loja, agora) : null;
   const pausada = !!(agora && loja.pausadaAte && agora < new Date(loja.pausadaAte));
-  const pausar = (ate: string | null) => salvarLoja({ ...loja, pausadaAte: ate });
+  const { mudarLoja } = usePainel();
+  const [erro, setErro] = useState("");
+  async function pausar(ate: string | null) {
+    const r = await chamar(() => pausarLoja(ate));
+    if (!r.ok) return setErro(r.mensagem);
+    setErro("");
+    mudarLoja({ pausadaAte: r.pausadaAte });
+  }
   return (
     <section className="rounded-2xl border border-linha bg-white p-4">
+      {erro && <p role="alert" className="mb-2 rounded-xl bg-amarelo p-3">{erro}</p>}
       <p className={`font-semibold ${status?.aberta ? "text-aberta" : ""}`}>{status?.texto ?? "\u00a0"}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {pausada ? (
@@ -39,6 +49,8 @@ function Pausa({ loja }: { loja: Loja }) {
 }
 
 function Formulario({ loja }: { loja: Loja }) {
+  const { mudarLoja } = usePainel();
+  const [enviando, setEnviando] = useState(false);
   const [dados, setDados] = useState(loja);
   const [bairros, setBairros] = useState(loja.taxasPorBairro.map((b) => ({ bairro: b.bairro, taxa: deCentavos(b.taxa) })));
   const [erro, setErro] = useState("");
@@ -46,7 +58,7 @@ function Formulario({ loja }: { loja: Loja }) {
   const mudar = (parte: Partial<Loja>) => { setDados((d) => ({ ...d, ...parte })); setSalvo(false); };
   const mudarBairros = (lista: typeof bairros) => { setBairros(lista); setSalvo(false); };
 
-  function salvar(e: React.FormEvent) {
+  async function salvar(e: React.FormEvent) {
     e.preventDefault();
     const taxas = bairros.map((b) => ({ bairro: b.bairro.trim(), taxa: paraCentavos(b.taxa) }));
     const whatsapp = dados.whatsapp.replace(/\D/g, "");
@@ -62,8 +74,13 @@ function Formulario({ loja }: { loja: Loja }) {
       (new Set(taxas.map((t) => t.bairro.toLowerCase())).size !== taxas.length && "Há bairro repetido.");
     setErro(problema || "");
     if (problema) return;
-    // a pausa é controlada à parte e não pode ser sobrescrita pelo formulário
-    salvarLoja({ ...dados, whatsapp, taxasPorBairro: taxas, pausadaAte: loja.pausadaAte });
+    setEnviando(true);
+    const r = await chamar(() => salvarLoja({ ...dados, whatsapp, taxasPorBairro: taxas }));
+    setEnviando(false);
+    if (!r.ok) return setErro(r.mensagem);
+    setDados(r.loja);
+    // a pausa é controlada à parte e não muda aqui
+    mudarLoja({ ...r.loja, pausadaAte: loja.pausadaAte });
     setSalvo(true);
   }
 
@@ -87,6 +104,7 @@ function Formulario({ loja }: { loja: Loja }) {
         {texto("descricao", "Descrição curta")}
         {texto("whatsapp", "WhatsApp (55 + DDD + número)")}
         {texto("endereco", "Endereço para retirada")}
+        <CampoFoto url={dados.fotoUrl} rotulo="Foto da loja" aoMudar={(fotoUrl) => mudar({ fotoUrl })} />
         <div className="flex gap-3">
           {(["tempoMin", "tempoMax"] as const).map((k) => (
             <label key={k} className="block flex-1 font-semibold">
@@ -148,7 +166,7 @@ function Formulario({ loja }: { loja: Loja }) {
 
       {erro && <p role="alert" className="rounded-xl bg-amarelo p-4">{erro}</p>}
       <div className="flex items-center gap-4">
-        <button type="submit" className={principal}>Salvar</button>
+        <button type="submit" disabled={enviando} className={`${principal} disabled:opacity-60`}>Salvar</button>
         <p role="status" className="font-semibold text-aberta">{salvo ? "Salvo" : ""}</p>
       </div>
     </form>

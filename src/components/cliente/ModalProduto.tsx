@@ -56,6 +56,10 @@ export function ModalProduto({ loja, produto, aberta, aoFechar }: { loja: Loja; 
           </button>
         </div>
         <p className="mt-1 text-suave">{produto.descricao}</p>
+        {produto.fotoUrl && (
+          // eslint-disable-next-line @next/next/no-img-element -- já vem reduzida e em WebP do servidor
+          <img src={produto.fotoUrl} alt="" className="mt-3 max-h-60 w-full rounded-xl object-cover" />
+        )}
 
         {grupos.map((g) => (
           <fieldset key={g.id} className="mt-5">

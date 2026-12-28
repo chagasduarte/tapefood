@@ -1,22 +1,34 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { chamar } from "./chamar";
+import { pedidosParaVendas } from "@/lib/actions/painel";
 import { Barras, Colunas } from "./Graficos";
 import { usePainel } from "./Shell";
 import { secundario } from "./estilos";
 import { reais } from "@/lib/formato";
-import { usePedidosDoPainel } from "@/lib/services/pedidos";
 import { useAgora } from "@/lib/useAgora";
 import { paraCsv, pedidosDeExemplo, resumir } from "@/lib/vendas";
+import type { Pedido } from "@/lib/types";
 
 const PERIODOS = [[1, "Hoje"], [7, "7 dias"], [30, "30 dias"]] as const;
 
 export function Vendas() {
   const { loja, produtos } = usePainel();
-  const reaisDaLoja = usePedidosDoPainel().filter((p) => p.lojaSlug === loja.slug);
   const agora = useAgora();
   const [dias, setDias] = useState<number>(7);
   const [exemplo, setExemplo] = useState(false);
-  if (!agora) return <p className="text-suave">Carregando…</p>;
+  const [busca, setBusca] = useState<{ dias: number; pedidos: Pedido[]; erro: string } | null>(null);
+
+  useEffect(() => {
+    let atual = true;
+    chamar(() => pedidosParaVendas(dias)).then((r) => {
+      if (atual) setBusca({ dias, pedidos: r.ok ? r.pedidos : [], erro: r.ok ? "" : r.mensagem });
+    });
+    return () => { atual = false; };
+  }, [dias]);
+
+  if (!agora || busca?.dias !== dias) return <p className="text-suave">Carregando…</p>;
+  const reaisDaLoja = busca.pedidos;
 
   const r = resumir(exemplo ? pedidosDeExemplo(loja.slug, produtos, agora) : reaisDaLoja, dias, agora);
 
@@ -57,7 +69,7 @@ export function Vendas() {
 
       {r.pedidos.length === 0 ? (
         <div className="mt-6">
-          <p className="text-suave">Nenhum pedido neste período.</p>
+          <p className="text-suave">{(!exemplo && busca.erro) || "Nenhum pedido neste período."}</p>
           {!exemplo && <button type="button" className={`${secundario} mt-3`} onClick={() => setExemplo(true)}>Ver como fica com dados de exemplo</button>}
         </div>
       ) : (

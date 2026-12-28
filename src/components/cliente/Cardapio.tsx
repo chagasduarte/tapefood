@@ -21,6 +21,10 @@ export function Cardapio({ loja, produtos }: { loja: Loja; produtos: Produto[] }
 
       <div className="overflow-hidden rounded-2xl border border-linha bg-white">
         <Toldo cor={loja.cor} fechada={status?.aberta === false} alto />
+        {loja.fotoUrl && (
+          // eslint-disable-next-line @next/next/no-img-element -- já vem reduzida e em WebP do servidor
+          <img src={loja.fotoUrl} alt="" className="h-40 w-full object-cover" />
+        )}
         <div className="p-4">
           <h1 className="font-titulo text-3xl font-extrabold">{loja.nome}</h1>
           <p className="text-suave">{loja.descricao}</p>
@@ -44,7 +48,11 @@ export function Cardapio({ loja, produtos }: { loja: Loja; produtos: Produto[] }
             {produtos.filter((p) => p.secao === secao).map((p) => (
               <li key={p.id} className="border-b border-linha">
                 <button type="button" disabled={p.pausado} onClick={() => setSelecionado(p)} className="flex w-full items-start justify-between gap-4 py-4 text-left disabled:opacity-50">
-                  <span>
+                  {p.fotoUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element -- já vem reduzida e em WebP do servidor
+                    <img src={p.fotoUrl} alt="" loading="lazy" className="order-last size-20 shrink-0 rounded-xl object-cover" />
+                  )}
+                  <span className="flex-1">
                     <span className="block font-semibold">{p.nome}</span>
                     <span className="block text-sm text-suave">{p.descricao}</span>
                   </span>

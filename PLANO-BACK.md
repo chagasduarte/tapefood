@@ -254,3 +254,9 @@ Mudou o esquema: `npm run db:gerar` e depois `npm run db:migrar`. O `npm run bui
 Pronta: pedido conferido e gravado no servidor, acompanhamento pelo link e "meus pedidos". `npm test` cobre as regras.
 
 Até a B2, o painel não recebe os pedidos dos clientes, e as alterações feitas nele (salvas no navegador) não valem na conferência do servidor. Para a B5: o limite por IP depende de o proxy preencher `x-forwarded-for`.
+
+## 19. Situação das fases B2 e B3
+
+Servidor pronto: login, cadastro, pedidos do lojista com polling e status, vendas, loja, cardápio, fotos e aprovação pelo admin. Falta ligar as telas do painel (front).
+
+Ficaram de fora: `reordenar`, o CSV no servidor (o painel gera com `lib/vendas.ts`), limpeza de fotos que deixaram de ser usadas e Web Push (B5). Em produção, `FOTOS_DIR` precisa ser um volume com backup.

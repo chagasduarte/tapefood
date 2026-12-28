@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { usePainel } from "./Shell";
 import { reais } from "@/lib/formato";
-import { mudarStatus, usePedidosDoPainel } from "@/lib/services/pedidos";
+import { chamar } from "./chamar";
+import { usePedidosDaLoja } from "./usePedidosDaLoja";
+import { mudarStatusDoPedido } from "@/lib/actions/painel";
 import { etapas, NOME_STATUS } from "@/lib/status";
 import { useAgora } from "@/lib/useAgora";
 import type { Pedido, StatusPedido } from "@/lib/types";
@@ -20,12 +21,21 @@ function paraEtapas(p: Pedido) {
   return etapas({ ...p, primeiroNome: "", entrega: p.entrega.tipo === "retirada" ? p.entrega : { tipo: "entrega", bairro: p.entrega.endereco.bairro } });
 }
 
-function Cartao({ pedido, agora }: { pedido: Pedido; agora: Date | null }) {
+type Mudar = (pedido: Pedido, para: StatusPedido, motivo?: string) => Promise<void>;
+
+function Cartao({ pedido, agora, mudar }: { pedido: Pedido; agora: Date | null; mudar: Mudar }) {
+  const [enviando, setEnviando] = useState(false);
   const [cancelando, setCancelando] = useState(false);
   const [motivo, setMotivo] = useState("");
   const passos = paraEtapas(pedido);
   const proximo = pedido.status === "cancelado" ? undefined : passos[passos.indexOf(pedido.status) + 1];
   const minutos = agora ? Math.max(0, Math.floor((agora.getTime() - new Date(pedido.criadoEm).getTime()) / 60_000)) : 0;
+
+  async function avancar(para: StatusPedido, texto?: string) {
+    setEnviando(true);
+    await mudar(pedido, para, texto);
+    setEnviando(false);
+  }
 
   return (
     <article className="rounded-2xl border border-linha bg-white p-4">
@@ -62,18 +72,18 @@ function Cartao({ pedido, agora }: { pedido: Pedido; agora: Date | null }) {
 
       {proximo && !cancelando && (
         <div className="mt-3 flex items-center gap-3">
-          <button type="button" onClick={() => mudarStatus(pedido.id, pedido.status, proximo)} className="min-h-12 flex-1 rounded-full bg-azul px-4 font-semibold text-white">{ACAO[proximo]}</button>
+          <button type="button" disabled={enviando} onClick={() => avancar(proximo)} className="disabled:opacity-60 min-h-12 flex-1 rounded-full bg-azul px-4 font-semibold text-white">{ACAO[proximo]}</button>
           <button type="button" onClick={() => setCancelando(true)} className="min-h-11 text-sm font-semibold underline">Cancelar</button>
         </div>
       )}
       {proximo && cancelando && (
-        <form className="mt-3 space-y-2" onSubmit={(e) => { e.preventDefault(); mudarStatus(pedido.id, pedido.status, "cancelado", motivo.trim()); }}>
+        <form className="mt-3 space-y-2" onSubmit={(e) => { e.preventDefault(); avancar("cancelado", motivo.trim()); }}>
           <label className="block text-sm font-semibold">
             Motivo, que o cliente vai ver
             <input required autoFocus value={motivo} onChange={(e) => setMotivo(e.target.value)} maxLength={140} className="mt-1 h-11 w-full rounded-xl border border-linha px-3 font-normal" />
           </label>
           <div className="flex gap-3">
-            <button type="submit" disabled={!motivo.trim()} className="min-h-11 rounded-full bg-erro px-4 font-semibold text-white disabled:opacity-40">Cancelar pedido</button>
+            <button type="submit" disabled={enviando || !motivo.trim()} className="min-h-11 rounded-full bg-erro px-4 font-semibold text-white disabled:opacity-40">Cancelar pedido</button>
             <button type="button" onClick={() => setCancelando(false)} className="min-h-11 font-semibold underline">Voltar</button>
           </div>
         </form>
@@ -83,13 +93,23 @@ function Cartao({ pedido, agora }: { pedido: Pedido; agora: Date | null }) {
 }
 
 export function Pedidos() {
-  const { loja } = usePainel();
-  const pedidos = usePedidosDoPainel().filter((p) => p.lojaSlug === loja.slug);
+  const { pedidos: recebidos, semConexao, aplicar, recarregar } = usePedidosDaLoja();
+  const pedidos = recebidos ?? [];
+  const [erro, setErro] = useState("");
   const agora = useAgora();
   const audio = useRef<AudioContext | null>(null);
   const [som, setSom] = useState(false);
-  const novos = pedidos.filter((p) => p.status === "recebido").length;
-  const anterior = useRef(novos);
+  const novos = recebidos ? pedidos.filter((p) => p.status === "recebido").length : null;
+  /** ids já vistos; null até a primeira resposta, para não apitar pelo que já estava lá */
+  const vistos = useRef<Set<string> | null>(null);
+
+  const mudar: Mudar = async (pedido, para, motivo) => {
+    setErro("");
+    const r = await chamar(() => mudarStatusDoPedido(pedido.id, pedido.status, para, motivo));
+    if (r.ok) return aplicar([r.pedido]);
+    setErro(r.mensagem);
+    recarregar();
+  };
 
   function apitar() {
     const ctx = audio.current;
@@ -104,10 +124,11 @@ export function Pedidos() {
   }
 
   useEffect(() => {
-    if (novos > anterior.current) apitar();
-    anterior.current = novos;
+    if (!recebidos) return;
+    if (vistos.current && recebidos.some((p) => p.status === "recebido" && !vistos.current!.has(p.id))) apitar();
+    vistos.current = new Set(recebidos.map((p) => p.id));
     document.title = novos ? `(${novos}) Pedidos novos` : "Painel da loja | TapeFoods";
-  }, [novos]);
+  }, [recebidos, novos]);
 
   const colunas = [
     { titulo: "Novos", itens: pedidos.filter((p) => p.status === "recebido").reverse() },
@@ -129,12 +150,16 @@ export function Pedidos() {
         </button>
       </div>
 
+      {semConexao && <p role="alert" className="mt-4 rounded-xl bg-erro p-3 font-semibold text-white">Sem conexão. Pedidos novos podem não estar aparecendo.</p>}
+      {erro && <p role="alert" className="mt-4 rounded-xl bg-amarelo p-3">{erro}</p>}
+      {!recebidos && !semConexao && <p className="mt-4 text-suave">Carregando pedidos…</p>}
+
       <div className="mt-4 grid items-start gap-6 lg:grid-cols-3">
         {colunas.map((c) => (
           <section key={c.titulo} className="space-y-3">
             <h2 className="font-semibold">{c.titulo} ({c.itens.length})</h2>
             {c.itens.length === 0 && <p className="text-sm text-suave">Nenhum pedido aqui.</p>}
-            {c.itens.map((p) => <Cartao key={p.id} pedido={p} agora={agora} />)}
+            {c.itens.map((p) => <Cartao key={p.id} pedido={p} agora={agora} mudar={mudar} />)}
           </section>
         ))}
       </div>
@@ -143,7 +168,7 @@ export function Pedidos() {
         <details className="mt-8">
           <summary className="cursor-pointer py-2 font-semibold">Finalizados ({finalizados.length})</summary>
           <div className="mt-2 grid items-start gap-3 lg:grid-cols-3">
-            {finalizados.map((p) => <Cartao key={p.id} pedido={p} agora={agora} />)}
+            {finalizados.map((p) => <Cartao key={p.id} pedido={p} agora={agora} mudar={mudar} />)}
           </div>
         </details>
       )}

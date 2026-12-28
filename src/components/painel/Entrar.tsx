@@ -1,28 +1,75 @@
 "use client";
-import { useRouter } from "next/navigation";
-import { useLojas } from "@/lib/services/ajustes";
-import { entrar } from "@/lib/services/painel";
-import { Toldo } from "@/components/ui/Toldo";
-import type { Loja } from "@/lib/types";
+import { useState } from "react";
+import { mensagemDe } from "./chamar";
+import { campo, principal } from "./estilos";
+import { cadastrarLoja, entrar } from "@/lib/actions/auth";
+import type { Categoria } from "@/lib/types";
 
-export function Entrar(props: { lojas: Loja[] }) {
-  const lojas = useLojas(props.lojas);
-  const router = useRouter();
+const CATEGORIAS: Categoria[] = ["Lanches", "Pizza", "Marmita", "Açaí e sorvete", "Doces", "Bebidas"];
+
+export function Entrar() {
+  const [criando, setCriando] = useState(false);
+  const [erro, setErro] = useState("");
+  const [enviando, setEnviando] = useState(false);
+
+  async function enviar(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const texto = (nome: string) => String(f.get(nome) ?? "").trim();
+    setErro("");
+    setEnviando(true);
+    try {
+      const senha = String(f.get("senha") ?? "");
+      const r = criando
+        ? await cadastrarLoja({
+            email: texto("email"),
+            senha,
+            loja: { nome: texto("nome"), descricao: texto("descricao"), categoria: texto("categoria") as Categoria, whatsapp: texto("whatsapp").replace(/\D/g, ""), endereco: texto("endereco") },
+          })
+        : await entrar(texto("email"), senha);
+      if (!r.ok) {
+        setErro(mensagemDe(r));
+        return setEnviando(false);
+      }
+      // navegação completa: a sessão acabou de mudar
+      window.location.assign("papel" in r && r.papel === "admin" ? "/admin" : "/painel/pedidos");
+    } catch {
+      setErro("Sem conexão com o servidor. Tente de novo.");
+      setEnviando(false);
+    }
+  }
+
+  const entrada = (name: string, rotulo: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+    <label className="block font-semibold">
+      {rotulo}
+      <input name={name} required className={campo} {...extra} />
+    </label>
+  );
+
   return (
-    <main className="mx-auto max-w-xl p-6">
-      <h1 className="font-titulo text-3xl font-extrabold">Painel da loja</h1>
-      <p className="mt-2 text-suave">Demonstração: escolha uma loja. O login com senha chega junto com o servidor.</p>
-      <ul className="mt-5 space-y-3">
-        {lojas.map((l) => (
-          <li key={l.slug}>
-            <button type="button" onClick={() => { entrar(l.slug); router.push("/painel/pedidos"); }}
-              className="w-full overflow-hidden rounded-2xl border border-linha bg-white text-left hover:border-tinta">
-              <Toldo cor={l.cor} />
-              <span className="block p-4 font-titulo text-xl font-bold">{l.nome}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+    <main className="mx-auto w-full max-w-sm p-6">
+      <h1 className="font-titulo text-3xl font-extrabold">{criando ? "Cadastrar minha loja" : "Painel da loja"}</h1>
+      <form key={String(criando)} onSubmit={enviar} className="mt-5 space-y-3">
+        {entrada("email", "E-mail", { type: "email", autoComplete: "username" })}
+        {entrada("senha", criando ? "Senha (8 caracteres ou mais)" : "Senha", { type: "password", autoComplete: criando ? "new-password" : "current-password", minLength: criando ? 8 : undefined })}
+        {criando && (
+          <>
+            {entrada("nome", "Nome da loja", { maxLength: 60 })}
+            {entrada("descricao", "Descrição curta", { maxLength: 120 })}
+            <label className="block font-semibold">
+              Categoria
+              <select name="categoria" required className={campo}>{CATEGORIAS.map((c) => <option key={c}>{c}</option>)}</select>
+            </label>
+            {entrada("whatsapp", "WhatsApp (55 + DDD + número)", { inputMode: "tel" })}
+            {entrada("endereco", "Endereço da loja", { maxLength: 120 })}
+          </>
+        )}
+        {erro && <p role="alert" className="rounded-xl bg-amarelo p-3">{erro}</p>}
+        <button type="submit" disabled={enviando} className={`${principal} w-full disabled:opacity-60`}>{criando ? "Criar conta" : "Entrar"}</button>
+      </form>
+      <button type="button" onClick={() => { setCriando(!criando); setErro(""); }} className="mt-4 min-h-11 font-semibold underline">
+        {criando ? "Já tenho conta" : "Cadastrar minha loja"}
+      </button>
     </main>
   );
 }

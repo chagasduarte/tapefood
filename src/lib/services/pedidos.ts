@@ -1,11 +1,10 @@
 "use client";
 /**
  * Pedidos, do lado do navegador. O cliente fala com o servidor e guarda no aparelho só os ids.
- * No fim do arquivo, o painel ainda usa pedidos de demonstração salvos no aparelho (até a fase B2).
  */
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { enviarPedido, listarPedidosPorIds } from "../actions/pedidos";
-import type { EntradaPedido, Pedido, PedidoPublico, ResultadoPedido, StatusPedido } from "../types";
+import type { EntradaPedido, PedidoPublico, ResultadoPedido } from "../types";
 
 const CHAVE_IDS = "tapefoods:meus-pedidos";
 const INTERVALO = 15_000;
@@ -98,52 +97,4 @@ export function usePedidos() {
   }), []);
 
   return estado;
-}
-
-// ---- Painel (demonstração): pedidos só deste aparelho, até existir login (B2). ----
-
-const CHAVE = "tapefoods:pedidos:v2";
-const ouvintes = new Set<() => void>();
-
-function registros(): Pedido[] {
-  try {
-    return JSON.parse(localStorage.getItem(CHAVE) ?? "[]") as Pedido[];
-  } catch {
-    return [];
-  }
-}
-
-function assinar(f: () => void) {
-  ouvintes.add(f);
-  window.addEventListener("storage", f);
-  return () => {
-    ouvintes.delete(f);
-    window.removeEventListener("storage", f);
-  };
-}
-
-let cacheCompletoTexto: string | null = null;
-let cacheCompleto: Pedido[] = [];
-
-function lerCompletos(): Pedido[] {
-  let texto: string | null = null;
-  try {
-    texto = localStorage.getItem(CHAVE);
-  } catch {}
-  if (texto !== cacheCompletoTexto) {
-    cacheCompletoTexto = texto;
-    cacheCompleto = registros();
-  }
-  return cacheCompleto;
-}
-
-const NENHUM: Pedido[] = [];
-
-/** Só para o painel: inclui telefone e endereço. */
-export const usePedidosDoPainel = () => useSyncExternalStore(assinar, lerCompletos, () => NENHUM);
-
-/** Só grava se o status ainda for o esperado, para duas telas não se atropelarem. */
-export function mudarStatus(id: string, de: StatusPedido, para: StatusPedido, motivo?: string) {
-  localStorage.setItem(CHAVE, JSON.stringify(registros().map((p) => (p.id === id && p.status === de ? { ...p, status: para, motivoCancelamento: motivo } : p))));
-  ouvintes.forEach((f) => f());
 }

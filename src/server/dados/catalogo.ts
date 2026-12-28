@@ -3,7 +3,7 @@
  * Quem alterar loja ou cardápio deve chamar updateTag("lojas") e updateTag(`loja:<slug>`).
  */
 import "server-only";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull, type SQL } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import type { Categoria, Loja, Produto } from "@/lib/types";
 import { banco } from "../db";
@@ -14,20 +14,20 @@ export async function lojasPublicas(): Promise<Loja[]> {
   "use cache";
   cacheTag("lojas");
   cacheLife("minutes");
-  return consultarLojas(banco());
+  return consultarLojas(banco(), eq(t.loja.situacaoCadastro, "aprovada"));
 }
 
 export async function produtosPublicos(lojaSlug: string | null): Promise<Produto[]> {
   "use cache";
   cacheTag("lojas", ...(lojaSlug ? [`loja:${lojaSlug}`] : []));
   cacheLife("minutes");
-  return consultarProdutos(banco(), lojaSlug);
+  return consultarProdutos(banco(), and(eq(t.loja.situacaoCadastro, "aprovada"), lojaSlug ? eq(t.loja.slug, lojaSlug) : undefined));
 }
 
-/** Sem cache: é o que vale na hora de aceitar um pedido. */
-export async function consultarLojas(db: Executor, slug?: string): Promise<Loja[]> {
+/** Sem cache: para o pedido e o painel. Quem chama diz quais lojas podem aparecer. */
+export async function consultarLojas(db: Executor, onde: SQL | undefined): Promise<Loja[]> {
   const linhas = await db.query.loja.findMany({
-    where: and(eq(t.loja.situacaoCadastro, "aprovada"), slug ? eq(t.loja.slug, slug) : undefined),
+    where: onde,
     orderBy: [asc(t.loja.criadoEm), asc(t.loja.slug)],
     with: { turnos: true, taxas: { orderBy: asc(t.taxaBairro.ordem) } },
   });
@@ -57,17 +57,13 @@ export async function consultarLojas(db: Executor, slug?: string): Promise<Loja[
   });
 }
 
-export async function consultarProdutos(db: Executor, lojaSlug: string | null): Promise<Produto[]> {
+export async function consultarProdutos(db: Executor, daLoja: SQL | undefined): Promise<Produto[]> {
   const linhas = await db
     .select({ produto: t.produto, secao: t.secao.nome, lojaSlug: t.loja.slug, lojaId: t.loja.id })
     .from(t.produto)
     .innerJoin(t.loja, eq(t.produto.lojaId, t.loja.id))
     .innerJoin(t.secao, eq(t.produto.secaoId, t.secao.id))
-    .where(and(
-      eq(t.loja.situacaoCadastro, "aprovada"),
-      isNull(t.produto.arquivadoEm),
-      lojaSlug ? eq(t.loja.slug, lojaSlug) : undefined,
-    ))
+    .where(and(isNull(t.produto.arquivadoEm), daLoja))
     .orderBy(asc(t.loja.criadoEm), asc(t.loja.slug), asc(t.secao.ordem), asc(t.produto.ordem));
   if (!linhas.length) return [];
 

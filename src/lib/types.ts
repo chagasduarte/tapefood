@@ -128,3 +128,41 @@ export type ResultadoPedido =
   | { ok: true; pedidoId: string }
   | { ok: false; erro: Exclude<ErroPedido, "PRECO_MUDOU"> }
   | { ok: false; erro: "PRECO_MUDOU"; itens: ItemCarrinho[]; taxaEntrega: number; total: number };
+
+export type SituacaoCadastro = "pendente" | "aprovada" | "bloqueada";
+
+export type ErroPainel =
+  | "NAO_AUTENTICADO"
+  | "NAO_ENCONTRADO"
+  | "DADOS_INVALIDOS"
+  | "MUITAS_TENTATIVAS"
+  | "CREDENCIAIS_INVALIDAS"
+  | "EMAIL_EM_USO"
+  | "STATUS_MUDOU"
+  | "TRANSICAO_INVALIDA";
+
+/** `mensagem`, quando vem, é um texto pronto para mostrar. */
+export type Falha = { ok: false; erro: ErroPainel; mensagem?: string };
+export type Resultado<T extends object = object> = ({ ok: true } & T) | Falha;
+
+export type Sessao = {
+  email: string;
+  papel: "lojista" | "admin";
+  loja: { slug: string; nome: string; situacaoCadastro: SituacaoCadastro } | null;
+};
+
+export type EntradaCadastro = {
+  email: string;
+  senha: string;
+  loja: { nome: string; descricao: string; categoria: Categoria; whatsapp: string; endereco: string };
+};
+
+export type CadastroAdmin = {
+  slug: string;
+  nome: string;
+  categoria: Categoria;
+  whatsapp: string;
+  email: string | null;
+  situacaoCadastro: SituacaoCadastro;
+  criadoEm: string;
+};

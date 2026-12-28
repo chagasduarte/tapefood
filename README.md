@@ -15,8 +15,16 @@ npm run dev
 
 Vitrine em http://localhost:3000 e painel em http://localhost:3000/painel. O build também precisa do banco no ar.
 
-## O que ainda é demonstração
+## Contas
 
-Catálogo e pedidos dos clientes usam o banco. Login e painel ainda ficam no navegador: pedidos novos não aparecem no painel e o que se altera nele não chega à vitrine (fase B2). Lojas e produtos são fictícios.
+Lojistas de teste (só em banco local): `<slug-da-loja>@exemplo.com`, por exemplo `lanche-da-praca@exemplo.com`, com a senha de `SEED_SENHA` do `.env.example`. Se o seu `.env.local` é antigo, copie essa linha para ele e rode `npm run db:seed`.
 
-Depois de mudar o formato dos dados, limpe o armazenamento do site no navegador.
+Admin: `ADMIN_EMAIL=... ADMIN_SENHA=... npm run admin:criar`.
+
+## Telas
+
+Vitrine em `/`, painel do lojista em `/painel` e aprovação de lojas em `/admin`.
+
+## O que ainda falta
+
+Publicação com HTTPS, backup, aviso de pedido com o celular bloqueado e aviso de privacidade (fase B5). Lojas e produtos são fictícios.
