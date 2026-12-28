@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  --color-tinta: #14213d;
+  --color-suave: #566078;
+  --color-linha: #dde1ea;
+  --color-fundo: #f5f6f9;
+  --color-azul: #1f3a93;
+  --color-amarelo: #ffc933;
+  --color-aberta: #17703f;
+  --color-erro: #b3261e;
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --font-titulo: "Bricolage Grotesque Variable", system-ui, sans-serif;
+}
+
+@layer base {
+  body { background: var(--color-fundo); color: var(--color-tinta); }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 3px solid var(--color-azul); outline-offset: 2px; }
+}
+
+/* listras + barrado ondulado na parte de baixo */
+.toldo {
+  background: repeating-linear-gradient(90deg, var(--cor) 0 24px, color-mix(in srgb, var(--cor) 72%, white) 24px 48px);
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 12px) no-repeat,
+    radial-gradient(12px at 12px 0, #000 98%, #0000) bottom left / 24px 12px repeat-x;
+}

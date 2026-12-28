@@ -1,0 +1,68 @@
+"use client";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { ArrowLeft } from "lucide-react";
+import { ModalProduto } from "./ModalProduto";
+import { Toldo } from "@/components/ui/Toldo";
+import { reais } from "@/lib/formato";
+import { useLojas, useProdutos } from "@/lib/services/ajustes";
+import { situacao } from "@/lib/horario";
+import { useAgora } from "@/lib/useAgora";
+import type { Loja, Produto } from "@/lib/types";
+
+export function Cardapio(base: { loja: Loja; produtos: Produto[] }) {
+  const lojas = useMemo(() => [base.loja], [base.loja]);
+  const [loja] = useLojas(lojas);
+  const produtos = useProdutos(base.produtos).filter((p) => p.lojaSlug === loja.slug);
+  const [selecionado, setSelecionado] = useState<Produto | null>(null);
+  const agora = useAgora();
+  const status = agora ? situacao(loja, agora) : null;
+  const secoes = [...new Set(produtos.map((p) => p.secao))];
+
+  return (
+    <>
+      <Link href="/" className="inline-flex min-h-11 items-center gap-2 font-semibold"><ArrowLeft size={18} aria-hidden /> Todas as lojas</Link>
+
+      <div className="overflow-hidden rounded-2xl border border-linha bg-white">
+        <Toldo cor={loja.cor} fechada={status?.aberta === false} alto />
+        <div className="p-4">
+          <h1 className="font-titulo text-3xl font-extrabold">{loja.nome}</h1>
+          <p className="text-suave">{loja.descricao}</p>
+          <p className={`mt-2 font-semibold ${status?.aberta ? "text-aberta" : "text-suave"}`}>{status?.texto ?? "\u00a0"}</p>
+          <p className="text-sm text-suave">Entrega em {loja.tempoMin} a {loja.tempoMax} min</p>
+          <details className="mt-2 text-sm">
+            <summary className="cursor-pointer py-2 font-semibold">Taxa de entrega por bairro</summary>
+            <ul className="max-w-xs">
+              {loja.taxasPorBairro.map((t) => (
+                <li key={t.bairro} className="flex justify-between py-1"><span>{t.bairro}</span><span className="tabular-nums">{reais(t.taxa)}</span></li>
+              ))}
+            </ul>
+          </details>
+        </div>
+      </div>
+
+      {secoes.map((secao) => (
+        <section key={secao} className="mt-7">
+          <h2 className="font-titulo text-xl font-bold">{secao}</h2>
+          <ul className="mt-2 grid gap-x-6 md:grid-cols-2">
+            {produtos.filter((p) => p.secao === secao).map((p) => (
+              <li key={p.id} className="border-b border-linha">
+                <button type="button" disabled={p.pausado} onClick={() => setSelecionado(p)} className="flex w-full items-start justify-between gap-4 py-4 text-left disabled:opacity-50">
+                  <span>
+                    <span className="block font-semibold">{p.nome}</span>
+                    <span className="block text-sm text-suave">{p.descricao}</span>
+                  </span>
+                  <span className="shrink-0 font-semibold tabular-nums">{p.pausado ? "Esgotado" : reais(p.preco)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      {selecionado && (
+        <ModalProduto key={selecionado.id} loja={loja} produto={selecionado} aberta={status?.aberta ?? false} aoFechar={() => setSelecionado(null)} />
+      )}
+    </>
+  );
+}

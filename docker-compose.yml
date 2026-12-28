@@ -1,0 +1,20 @@
+# Postgres de desenvolvimento. O compose de produção vem na fase B5.
+name: tapefoods
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tapefoods
+      POSTGRES_PASSWORD: tapefoods
+      POSTGRES_DB: tapefoods
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tapefoods"]
+      interval: 2s
+      retries: 30
+volumes:
+  dados:
