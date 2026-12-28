@@ -7,7 +7,7 @@ const hora = (min: number) => {
 };
 
 /** Fuso da cidade: o horário da loja não depende do relógio de quem acessa. */
-const FUSO = "America/Sao_Paulo";
+export const FUSO = "America/Sao_Paulo";
 
 const relogio = new Intl.DateTimeFormat("en-US", { timeZone: FUSO, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const SIGLAS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];

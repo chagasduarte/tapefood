@@ -18,6 +18,7 @@ export function usePainel() {
 const ABAS = [
   ["/painel/pedidos", "Pedidos"],
   ["/painel/catalogo", "Cardápio"],
+  ["/painel/vendas", "Vendas"],
   ["/painel/loja", "Loja"],
 ] as const;
 
@@ -60,7 +61,12 @@ export function Shell(props: { lojas: Loja[]; produtos: Produto[]; children: Rea
           </nav>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-5">{props.children}</main>
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-5">
+        <p className="mb-4 rounded-xl bg-amarelo p-3 text-sm">
+          Demonstração: o que você altera aqui fica só neste aparelho e ainda não chega à vitrine. Pedidos novos de clientes também não aparecem aqui.
+        </p>
+        {props.children}
+      </main>
     </Contexto>
   );
 }

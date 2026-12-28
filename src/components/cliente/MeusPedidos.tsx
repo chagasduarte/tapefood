@@ -4,15 +4,14 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { substituir, useCarrinho } from "@/lib/carrinho";
 import { reais } from "@/lib/formato";
-import { useProdutos } from "@/lib/services/ajustes";
-import { conferirItens, usePedidos } from "@/lib/services/pedidos";
+import { conferirItens } from "@/lib/itens";
+import { usePedidos } from "@/lib/services/pedidos";
 import { NOME_STATUS } from "@/lib/status";
 import { useMontado } from "@/lib/useMontado";
 import type { PedidoPublico, Produto } from "@/lib/types";
 
-export function MeusPedidos(base: { produtos: Produto[] }) {
-  const produtos = useProdutos(base.produtos);
-  const pedidos = usePedidos();
+export function MeusPedidos({ produtos }: { produtos: Produto[] }) {
+  const { pedidos, semConexao } = usePedidos();
   const carrinho = useCarrinho();
   const montado = useMontado();
   const router = useRouter();
@@ -36,14 +35,16 @@ export function MeusPedidos(base: { produtos: Produto[] }) {
   return (
     <div className="mx-auto max-w-xl pt-6">
       <h1 className="font-titulo text-3xl font-extrabold">Meus pedidos</h1>
-      {pedidos.length === 0 && (
+      {semConexao && <p role="status" className="mt-2 rounded-xl bg-amarelo p-3 text-sm">Sem conexão. Tentando de novo…</p>}
+      {!pedidos && !semConexao && <p className="mt-2 text-suave">Carregando…</p>}
+      {pedidos?.length === 0 && (
         <>
           <p className="mt-2 text-suave">Você ainda não fez pedidos neste aparelho.</p>
           <Link href="/" className="mt-4 inline-flex min-h-12 items-center rounded-full bg-azul px-6 font-semibold text-white">Ver lojas</Link>
         </>
       )}
       <ul className="mt-4 space-y-3">
-        {pedidos.map((p) => (
+        {pedidos?.map((p) => (
           <li key={p.id} className="rounded-2xl border border-linha bg-white p-4">
             <div className="flex justify-between gap-4"><h2 className="font-semibold">{p.lojaNome}</h2><span className="tabular-nums">{reais(p.total)}</span></div>
             <p className="text-sm text-suave">{new Date(p.criadoEm).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}, {NOME_STATUS[p.status].toLowerCase()}</p>

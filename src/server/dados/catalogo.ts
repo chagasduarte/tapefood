@@ -7,15 +7,27 @@ import { and, asc, eq, isNull } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import type { Categoria, Loja, Produto } from "@/lib/types";
 import { banco } from "../db";
+import type { Executor } from "../db/conexao";
 import * as t from "../db/schema";
 
 export async function lojasPublicas(): Promise<Loja[]> {
   "use cache";
   cacheTag("lojas");
   cacheLife("minutes");
+  return consultarLojas(banco());
+}
 
-  const linhas = await banco().query.loja.findMany({
-    where: eq(t.loja.situacaoCadastro, "aprovada"),
+export async function produtosPublicos(lojaSlug: string | null): Promise<Produto[]> {
+  "use cache";
+  cacheTag("lojas", ...(lojaSlug ? [`loja:${lojaSlug}`] : []));
+  cacheLife("minutes");
+  return consultarProdutos(banco(), lojaSlug);
+}
+
+/** Sem cache: é o que vale na hora de aceitar um pedido. */
+export async function consultarLojas(db: Executor, slug?: string): Promise<Loja[]> {
+  const linhas = await db.query.loja.findMany({
+    where: and(eq(t.loja.situacaoCadastro, "aprovada"), slug ? eq(t.loja.slug, slug) : undefined),
     orderBy: [asc(t.loja.criadoEm), asc(t.loja.slug)],
     with: { turnos: true, taxas: { orderBy: asc(t.taxaBairro.ordem) } },
   });
@@ -45,12 +57,8 @@ export async function lojasPublicas(): Promise<Loja[]> {
   });
 }
 
-export async function produtosPublicos(lojaSlug: string | null): Promise<Produto[]> {
-  "use cache";
-  cacheTag("lojas", ...(lojaSlug ? [`loja:${lojaSlug}`] : []));
-  cacheLife("minutes");
-
-  const linhas = await banco()
+export async function consultarProdutos(db: Executor, lojaSlug: string | null): Promise<Produto[]> {
+  const linhas = await db
     .select({ produto: t.produto, secao: t.secao.nome, lojaSlug: t.loja.slug, lojaId: t.loja.id })
     .from(t.produto)
     .innerJoin(t.loja, eq(t.produto.lojaId, t.loja.id))
@@ -63,7 +71,7 @@ export async function produtosPublicos(lojaSlug: string | null): Promise<Produto
     .orderBy(asc(t.loja.criadoEm), asc(t.loja.slug), asc(t.secao.ordem), asc(t.produto.ordem));
   if (!linhas.length) return [];
 
-  const grupos = await banco().query.grupoOpcoes.findMany({
+  const grupos = await db.query.grupoOpcoes.findMany({
     where: (g, { inArray }) => inArray(g.produtoId, linhas.map((l) => l.produto.id)),
     orderBy: asc(t.grupoOpcoes.ordem),
     with: { opcoes: { orderBy: asc(t.opcao.ordem) } },

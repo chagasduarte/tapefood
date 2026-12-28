@@ -10,7 +10,8 @@
     "db:subir": "docker compose up -d --wait db",
     "db:gerar": "drizzle-kit generate",
     "db:migrar": "drizzle-kit migrate",
-    "db:seed": "tsx src/server/db/seed.ts"
+    "db:seed": "tsx src/server/db/seed.ts",
+    "test": "tsx --test src/server/dominio/*.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^6.0.1",

@@ -248,3 +248,9 @@ npm run dev
 ```
 
 Mudou o esquema: `npm run db:gerar` e depois `npm run db:migrar`. O `npm run build` também precisa do banco no ar.
+
+## 18. Situação da fase B1
+
+Pronta: pedido conferido e gravado no servidor, acompanhamento pelo link e "meus pedidos". `npm test` cobre as regras.
+
+Até a B2, o painel não recebe os pedidos dos clientes, e as alterações feitas nele (salvas no navegador) não valem na conferência do servidor. Para a B5: o limite por IP depende de o proxy preencher `x-forwarded-for`.

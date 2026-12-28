@@ -1,19 +1,15 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { ModalProduto } from "./ModalProduto";
 import { Toldo } from "@/components/ui/Toldo";
 import { reais } from "@/lib/formato";
-import { useLojas, useProdutos } from "@/lib/services/ajustes";
 import { situacao } from "@/lib/horario";
 import { useAgora } from "@/lib/useAgora";
 import type { Loja, Produto } from "@/lib/types";
 
-export function Cardapio(base: { loja: Loja; produtos: Produto[] }) {
-  const lojas = useMemo(() => [base.loja], [base.loja]);
-  const [loja] = useLojas(lojas);
-  const produtos = useProdutos(base.produtos).filter((p) => p.lojaSlug === loja.slug);
+export function Cardapio({ loja, produtos }: { loja: Loja; produtos: Produto[] }) {
   const [selecionado, setSelecionado] = useState<Produto | null>(null);
   const agora = useAgora();
   const status = agora ? situacao(loja, agora) : null;

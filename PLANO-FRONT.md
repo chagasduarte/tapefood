@@ -12,7 +12,7 @@ Meta de escala: até 100 pessoas simultâneas.
 | Instalação | PWA | Cliente e lojista instalam no celular, sem loja de aplicativos |
 | Dados agora | Mock atrás de uma camada de serviços, salvo no navegador | O front funciona sem back; depois troca só essa camada |
 | Formulários | React Hook Form + Zod | Validação reaproveitável no back |
-| Gráficos | Recharts | Suficiente para o painel de vendas |
+| Gráficos | Barras em HTML e CSS | Só há gráficos simples; dispensa biblioteca |
 
 Um único projeto com três áreas separadas por rota. Celular em primeiro lugar.
 

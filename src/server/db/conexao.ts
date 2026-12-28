@@ -9,3 +9,7 @@ export function conectar() {
   const cliente = postgres(url, { max: 10 });
   return { db: drizzle(cliente, { schema }), cliente };
 }
+
+type Banco = ReturnType<typeof conectar>["db"];
+/** A conexão ou uma transação aberta nela. */
+export type Executor = Banco | Parameters<Parameters<Banco["transaction"]>[0]>[0];

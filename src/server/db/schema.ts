@@ -146,7 +146,7 @@ export const pedidoItem = pgTable("pedido_item", {
   nome: text().notNull(),
   precoUnitario: integer("preco_unitario").notNull(),
   quantidade: integer().notNull(),
-  adicionais: jsonb().$type<{ opcaoId: string; nome: string; preco: number }[]>().notNull(),
+  adicionais: jsonb().$type<{ opcaoId: string; nome: string }[]>().notNull(),
   observacao: text().notNull().default(""),
   ordem: integer().notNull().default(0),
 }, (t) => [index().on(t.pedidoId), check("item_valido", sql`${t.quantidade} > 0 and ${t.precoUnitario} >= 0`)]);

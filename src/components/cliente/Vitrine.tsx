@@ -4,14 +4,11 @@ import { useState } from "react";
 import { Search } from "lucide-react";
 import { Toldo } from "@/components/ui/Toldo";
 import { reais, semAcento } from "@/lib/formato";
-import { useLojas, useProdutos } from "@/lib/services/ajustes";
 import { situacao } from "@/lib/horario";
 import { useAgora } from "@/lib/useAgora";
 import type { Loja, Produto } from "@/lib/types";
 
-export function Vitrine(base: { lojas: Loja[]; produtos: Produto[] }) {
-  const lojas = useLojas(base.lojas);
-  const produtos = useProdutos(base.produtos);
+export function Vitrine({ lojas, produtos }: { lojas: Loja[]; produtos: Produto[] }) {
   const [busca, setBusca] = useState("");
   const [categoria, setCategoria] = useState<string | null>(null);
   const agora = useAgora();

@@ -7,12 +7,11 @@ import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { esvaziar, substituir, totais, useCarrinho } from "@/lib/carrinho";
 import { reais } from "@/lib/formato";
-import { useLojas } from "@/lib/services/ajustes";
 import { situacao } from "@/lib/horario";
 import { criarPedido } from "@/lib/services/pedidos";
 import { useAgora } from "@/lib/useAgora";
 import { useMontado } from "@/lib/useMontado";
-import type { Carrinho, ErroPedido, Loja, Produto } from "@/lib/types";
+import type { Carrinho, ErroPedido, Loja } from "@/lib/types";
 
 /** "1.234,50" -> 123450; texto inválido -> NaN */
 const centavos = (v: string) => (/^\d+([.,]\d{1,2})?$/.test(v.trim()) ? Math.round(Number(v.trim().replace(",", ".")) * 100) : NaN);
@@ -39,7 +38,8 @@ const esquema = z
     if (d.forma === "dinheiro" && d.troco.trim() && Number.isNaN(centavos(d.troco))) falta("troco", "Use só números, como 50 ou 50,00");
   });
 
-const novaChave = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+// getRandomValues funciona também em http; a chave dá acesso ao pedido, então precisa ser imprevisível
+const novaChave = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 
 const MENSAGEM: Record<Exclude<ErroPedido, "PRECO_MUDOU">, string> = {
   LOJA_FECHADA: "A loja está fechada agora. Sua sacola fica guardada.",
@@ -61,8 +61,7 @@ function Erro({ texto }: { texto?: string }) {
   return texto ? <span role="alert" className="mt-1 block text-sm font-normal text-erro">{texto}</span> : null;
 }
 
-export function Checkout({ lojas: base, produtos }: { lojas: Loja[]; produtos: Produto[] }) {
-  const lojas = useLojas(base);
+export function Checkout({ lojas }: { lojas: Loja[] }) {
   const carrinho = useCarrinho();
   const montado = useMontado();
   const router = useRouter();
@@ -84,7 +83,6 @@ export function Checkout({ lojas: base, produtos }: { lojas: Loja[]; produtos: P
     <Formulario
       key={loja.slug}
       loja={loja}
-      produtos={produtos}
       carrinho={carrinho}
       aoConcluir={(id) => {
         setEnviado(id);
@@ -95,7 +93,7 @@ export function Checkout({ lojas: base, produtos }: { lojas: Loja[]; produtos: P
   );
 }
 
-function Formulario({ loja, produtos, carrinho, aoConcluir }: { loja: Loja; produtos: Produto[]; carrinho: Carrinho; aoConcluir: (pedidoId: string) => void }) {
+function Formulario({ loja, carrinho, aoConcluir }: { loja: Loja; carrinho: Carrinho; aoConcluir: (pedidoId: string) => void }) {
   const agora = useAgora();
   const [aviso, setAviso] = useState("");
   // mesmo conteúdo reenviado usa a mesma chave (evita duplicar); conteúdo diferente, chave nova
@@ -138,14 +136,14 @@ function Formulario({ loja, produtos, carrinho, aoConcluir }: { loja: Loja; prod
 
     let resultado;
     try {
-      resultado = await criarPedido({ ...pedido, chaveIdempotencia }, { loja, produtos });
+      resultado = await criarPedido({ ...pedido, chaveIdempotencia });
     } catch {
       return setAviso("Não foi possível enviar o pedido. Confira a conexão e tente de novo.");
     }
 
     if (resultado.ok) return aoConcluir(resultado.pedidoId);
     if (resultado.erro === "PRECO_MUDOU") {
-      substituir({ ...carrinho, itens: resultado.itens });
+      substituir({ ...carrinho, itens: resultado.itens.map((item, n) => ({ ...item, id: carrinho.itens[n].id })) });
       if (d.tipo === "entrega") setTaxaNova({ bairro: d.bairro, taxa: resultado.taxaEntrega });
       return setAviso(`Os preços mudaram. O novo total é ${reais(resultado.total)}. Toque em “Fazer pedido” para confirmar.`);
     }
@@ -168,7 +166,7 @@ function Formulario({ loja, produtos, carrinho, aoConcluir }: { loja: Loja; prod
       </div>
 
       <div className="space-y-3">
-        {entrada("nome", "Seu nome", { autoComplete: "name" })}
+        {entrada("nome", "Seu nome", { maxLength: 80, autoComplete: "name" })}
         {entrada("telefone", "Telefone com DDD", { type: "tel", inputMode: "tel", autoComplete: "tel-national" })}
       </div>
 
@@ -188,9 +186,9 @@ function Formulario({ loja, produtos, carrinho, aoConcluir }: { loja: Loja; prod
               </select>
               <Erro texto={errors.bairro?.message} />
             </label>
-            {entrada("rua", "Rua", { autoComplete: "address-line1" })}
-            {entrada("numero", "Número")}
-            {entrada("referencia", "Ponto de referência (opcional)")}
+            {entrada("rua", "Rua", { maxLength: 120, autoComplete: "address-line1" })}
+            {entrada("numero", "Número", { maxLength: 20 })}
+            {entrada("referencia", "Ponto de referência (opcional)", { maxLength: 140 })}
           </>
         )}
       </fieldset>

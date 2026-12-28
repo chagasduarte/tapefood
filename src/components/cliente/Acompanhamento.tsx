@@ -3,25 +3,23 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { reais } from "@/lib/formato";
-import { useLojas } from "@/lib/services/ajustes";
-import { usePedidos } from "@/lib/services/pedidos";
+import { usePedido } from "@/lib/services/pedidos";
 import { etapas, NOME_STATUS } from "@/lib/status";
-import { useMontado } from "@/lib/useMontado";
 import type { Loja } from "@/lib/types";
 
-export function Acompanhamento(base: { lojas: Loja[] }) {
-  const lojas = useLojas(base.lojas);
+export function Acompanhamento({ lojas }: { lojas: Loja[] }) {
   const { id } = useParams<{ id: string }>();
-  const pedido = usePedidos().find((p) => p.id === id);
-  const montado = useMontado();
+  const { pedido, semConexao } = usePedido(id);
   const [copiado, setCopiado] = useState("");
 
-  if (!montado) return <p className="pt-8 text-suave">Carregando…</p>;
-  if (!pedido) {
+  if (pedido === undefined) {
+    return <p role="status" className="pt-8 text-suave">{semConexao ? "Sem conexão. Tentando de novo…" : "Carregando…"}</p>;
+  }
+  if (pedido === null) {
     return (
       <div className="pt-8">
         <h1 className="font-titulo text-3xl font-extrabold">Pedido não encontrado</h1>
-        <p className="mt-2 text-suave">Nesta demonstração, o pedido só aparece no aparelho em que foi feito.</p>
+        <p className="mt-2 text-suave">Confira se o link está completo.</p>
         <Link href="/meus-pedidos" className="mt-4 inline-block py-2 font-semibold underline">Ver meus pedidos</Link>
       </div>
     );
@@ -47,6 +45,8 @@ export function Acompanhamento(base: { lojas: Loja[] }) {
         <h1 className="font-titulo text-3xl font-extrabold">{NOME_STATUS[pedido.status]}</h1>
         <p className="text-suave">Pedido nº {pedido.numero} em {pedido.lojaNome}</p>
       </div>
+
+      {semConexao && <p role="status" className="rounded-xl bg-amarelo p-3 text-sm">Sem conexão: o status pode estar desatualizado.</p>}
 
       {pedido.status === "cancelado" && pedido.motivoCancelamento && <p>Motivo: {pedido.motivoCancelamento}</p>}
 
@@ -100,7 +100,7 @@ export function Acompanhamento(base: { lojas: Loja[] }) {
         {pedido.pagamento.trocoPara !== null && <p className="text-sm text-suave">Troco para {reais(pedido.pagamento.trocoPara)}</p>}
       </div>
 
-      <p className="text-sm text-suave">Demonstração: o pedido ainda não chega à loja de verdade.</p>
+      <p className="text-sm text-suave">Em construção: o pedido é registrado, mas o painel da loja ainda não o recebe.</p>
     </div>
   );
 }

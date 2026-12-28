@@ -1,0 +1,120 @@
+import "server-only";
+import { and, asc, count, desc, eq, gt, inArray, max, notInArray } from "drizzle-orm";
+import type { EntradaPedido, PedidoPublico, ResultadoPedido } from "@/lib/types";
+import { banco } from "../db";
+import * as t from "../db/schema";
+import { calcularPedido } from "../dominio/pedido";
+import { consultarLojas, consultarProdutos } from "./catalogo";
+
+const MAX_EM_ABERTO = 5;
+const JANELA_EM_ABERTO = 3 * 60 * 60_000;
+
+const novoId = () => Buffer.from(crypto.getRandomValues(new Uint8Array(12))).toString("hex");
+
+export async function gravarPedido(entrada: EntradaPedido, agora = new Date()): Promise<ResultadoPedido> {
+  return banco().transaction(async (tx): Promise<ResultadoPedido> => {
+    // trava a loja: a numeração fica em sequência e o toque duplo espera o primeiro terminar
+    const [linha] = await tx.select({ id: t.loja.id }).from(t.loja).where(eq(t.loja.slug, entrada.lojaSlug)).for("update");
+    if (!linha) return { ok: false, erro: "DADOS_INVALIDOS" };
+
+    const [repetido] = await tx.select({ id: t.pedido.id }).from(t.pedido)
+      .where(and(eq(t.pedido.chaveIdempotencia, entrada.chaveIdempotencia), eq(t.pedido.lojaId, linha.id)));
+    if (repetido) return { ok: true, pedidoId: repetido.id };
+
+    const [loja] = await consultarLojas(tx, entrada.lojaSlug);
+    if (!loja) return { ok: false, erro: "DADOS_INVALIDOS" };
+    const calculo = calcularPedido(entrada, loja, await consultarProdutos(tx, loja.slug), agora);
+    if (!calculo.ok) return calculo;
+
+    const [{ abertos }] = await tx.select({ abertos: count() }).from(t.pedido).where(and(
+      eq(t.pedido.clienteTelefone, entrada.cliente.telefone),
+      notInArray(t.pedido.status, ["concluido", "cancelado"]),
+      gt(t.pedido.criadoEm, new Date(agora.getTime() - JANELA_EM_ABERTO)),
+    ));
+    if (abertos >= MAX_EM_ABERTO) return { ok: false, erro: "MUITAS_TENTATIVAS" };
+
+    const [{ ultimo }] = await tx.select({ ultimo: max(t.pedido.numero) }).from(t.pedido).where(eq(t.pedido.lojaId, linha.id));
+    const id = novoId();
+    const endereco = entrada.entrega.tipo === "entrega" ? entrada.entrega.endereco : null;
+
+    await tx.insert(t.pedido).values({
+      id,
+      lojaId: linha.id,
+      lojaNome: loja.nome,
+      numero: (ultimo ?? 0) + 1,
+      clienteNome: entrada.cliente.nome,
+      clienteTelefone: entrada.cliente.telefone,
+      tipoEntrega: entrada.entrega.tipo,
+      rua: endereco?.rua,
+      numeroEndereco: endereco?.numero,
+      bairro: endereco?.bairro,
+      referencia: endereco?.referencia,
+      formaPagamento: entrada.pagamento.forma,
+      trocoPara: entrada.pagamento.forma === "dinheiro" ? entrada.pagamento.trocoPara : null,
+      subtotal: calculo.subtotal,
+      taxaEntrega: calculo.taxaEntrega,
+      total: calculo.total,
+      chaveIdempotencia: entrada.chaveIdempotencia,
+      criadoEm: agora,
+      atualizadoEm: agora,
+    });
+    await tx.insert(t.pedidoItem).values(calculo.itens.map((item, ordem) => {
+      const opcoes = item.opcaoIds.map((opcaoId, i) => ({ opcaoId, nome: item.adicionais[i] }));
+      return {
+        pedidoId: id,
+        produtoId: item.produtoId,
+        nome: item.nome,
+        precoUnitario: item.precoUnitario,
+        quantidade: item.quantidade,
+        adicionais: opcoes,
+        observacao: item.observacao,
+        ordem,
+      };
+    }));
+    await tx.insert(t.pedidoEvento).values({ pedidoId: id, status: "recebido", quando: agora });
+    return { ok: true, pedidoId: id };
+  });
+}
+
+/** O que quem tem o link vê. Telefone, sobrenome, rua e número não saem daqui. */
+export async function buscarPedidosPublicos(ids: string[]): Promise<PedidoPublico[]> {
+  if (!ids.length) return [];
+  const linhas = await banco()
+    .select({ pedido: t.pedido, lojaSlug: t.loja.slug })
+    .from(t.pedido)
+    .innerJoin(t.loja, eq(t.pedido.lojaId, t.loja.id))
+    .where(inArray(t.pedido.id, ids))
+    .orderBy(desc(t.pedido.criadoEm));
+  if (!linhas.length) return [];
+  const itens = await banco().select().from(t.pedidoItem)
+    .where(inArray(t.pedidoItem.pedidoId, linhas.map((l) => l.pedido.id)))
+    .orderBy(asc(t.pedidoItem.ordem));
+
+  return linhas.map(({ pedido: p, lojaSlug }) => ({
+    id: p.id,
+    numero: p.numero,
+    criadoEm: p.criadoEm.toISOString(),
+    lojaSlug,
+    lojaNome: p.lojaNome,
+    primeiroNome: p.clienteNome?.split(" ")[0] ?? "",
+    entrega: p.tipoEntrega === "retirada" ? { tipo: "retirada" } : { tipo: "entrega", bairro: p.bairro ?? "" },
+    pagamento: { forma: p.formaPagamento, trocoPara: p.trocoPara },
+    itens: itens.filter((i) => i.pedidoId === p.id).map((i) => ({
+      id: i.id,
+      produtoId: i.produtoId,
+      nome: i.nome,
+      precoUnitario: i.precoUnitario,
+      quantidade: i.quantidade,
+      opcaoIds: i.adicionais.map((a) => a.opcaoId),
+      adicionais: i.adicionais.map((a) => a.nome),
+      observacao: i.observacao,
+    })),
+    subtotal: p.subtotal,
+    taxaEntrega: p.taxaEntrega,
+    total: p.total,
+    status: p.status,
+    ...(p.motivoCancelamento && { motivoCancelamento: p.motivoCancelamento }),
+  }));
+}
+
+export const idDePedido = (id: unknown): id is string => typeof id === "string" && /^[a-f0-9]{24}$/.test(id);

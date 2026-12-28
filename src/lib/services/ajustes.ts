@@ -1,6 +1,6 @@
 "use client";
 /**
- * O que o lojista altera no painel, salvo no aparelho e aplicado por cima do catálogo.
+ * O que o lojista altera no painel, salvo no aparelho. Só o painel enxerga: a vitrine lê do banco.
  * Provisório: quando o painel gravar no banco, este arquivo deixa de existir.
  */
 import { useMemo, useSyncExternalStore } from "react";
@@ -49,12 +49,6 @@ const comProdutos = (base: Produto[], a: Ajustes) => [
   ...base.filter((p) => !a.produtos[p.lojaSlug]),
   ...Object.values(a.produtos).flat().filter((p) => base.some((b) => b.lojaSlug === p.lojaSlug)),
 ];
-
-/** Para usar fora de componentes, na hora de criar o pedido. */
-export const aplicarAjustes = (loja: Loja, produtos: Produto[]) => ({
-  loja: comLojas([loja], ler())[0],
-  produtos: comProdutos(produtos, ler()),
-});
 
 const useAjustes = () => useSyncExternalStore(assinar, ler, () => VAZIO);
 
