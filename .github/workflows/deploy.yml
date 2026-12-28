@@ -30,12 +30,23 @@ jobs:
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-      - name: Montar e publicar a imagem
+      - name: Montar a imagem
         env:
           VERSAO: ${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
         run: |
+          set -o pipefail
           imagem="ghcr.io/${GITHUB_REPOSITORY,,}"
           docker build --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
-            -t "$imagem:$VERSAO" -t "$imagem:latest" .
-          docker push "$imagem:$VERSAO"
-          docker push "$imagem:latest"
+            -t "$imagem:$VERSAO" -t "$imagem:latest" . 2>&1 | tee build.log || {
+            # a anotação mostra o fim do log sem precisar abrir a execução
+            echo "::error title=build::$(tail -n 30 build.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"; exit 1; }
+      - name: Publicar a imagem
+        env:
+          VERSAO: ${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+        run: |
+          set -o pipefail
+          imagem="ghcr.io/${GITHUB_REPOSITORY,,}"
+          for tag in "$VERSAO" latest; do
+            docker push "$imagem:$tag" 2>&1 | tee push.log || {
+              echo "::error title=push::$(tail -n 15 push.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"; exit 1; }
+          done
