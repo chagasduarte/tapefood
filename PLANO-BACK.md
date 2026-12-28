@@ -264,3 +264,7 @@ Ficaram de fora: `reordenar`, o CSV no servidor (o painel gera com `lib/vendas.t
 ## 20. Publicação (parte da B5)
 
 Docker, Caddy, backup e deploy prontos e testados localmente; passo a passo em `DEPLOY.md`. A imagem é montada fora do servidor, sem banco, e as páginas são geradas na subida (`--experimental-build-mode`, opção experimental do Next: conferir ao atualizar a versão).
+
+## 21. Avisos por e-mail
+
+E-mail ao dono da plataforma a cada loja cadastrada e pedido novo, por SMTP configurado no ambiente, sem dados do cliente. Envio depois da resposta, com teto por hora e por dia. Configuração em `DEPLOY.md`.

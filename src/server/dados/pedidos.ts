@@ -3,6 +3,7 @@ import { and, asc, count, desc, eq, gt, inArray, max, notInArray, type SQL } fro
 import type { EntradaPedido, Pedido, PedidoPublico, ResultadoPedido } from "@/lib/types";
 import { banco } from "../db";
 import * as t from "../db/schema";
+import type { ResumoDoPedido } from "../dominio/avisos";
 import { calcularPedido } from "../dominio/pedido";
 import { consultarLojas, consultarProdutos } from "./catalogo";
 
@@ -11,8 +12,10 @@ const JANELA_EM_ABERTO = 3 * 60 * 60_000;
 
 const novoId = () => Buffer.from(crypto.getRandomValues(new Uint8Array(12))).toString("hex");
 
-export async function gravarPedido(entrada: EntradaPedido, agora = new Date()): Promise<ResultadoPedido> {
-  return banco().transaction(async (tx): Promise<ResultadoPedido> => {
+/** `novo` só vem quando o pedido foi criado agora (não num reenvio), já gravado no banco. */
+export async function gravarPedido(entrada: EntradaPedido, agora = new Date()): Promise<{ resultado: ResultadoPedido; novo?: ResumoDoPedido }> {
+  let novo: ResumoDoPedido | undefined;
+  const resultado = await banco().transaction(async (tx): Promise<ResultadoPedido> => {
     // trava a loja: a numeração fica em sequência e o toque duplo espera o primeiro terminar
     const [linha] = await tx.select({ id: t.loja.id }).from(t.loja).where(eq(t.loja.slug, entrada.lojaSlug)).for("update");
     if (!linha) return { ok: false, erro: "DADOS_INVALIDOS" };
@@ -73,8 +76,10 @@ export async function gravarPedido(entrada: EntradaPedido, agora = new Date()): 
       };
     }));
     await tx.insert(t.pedidoEvento).values({ pedidoId: id, status: "recebido", quando: agora });
+    novo = { loja: loja.nome, numero: (ultimo ?? 0) + 1, total: calculo.total, itens: calculo.itens };
     return { ok: true, pedidoId: id };
   });
+  return { resultado, novo };
 }
 
 /** Lê pedidos com os itens, no formato do painel (com os dados do cliente). Do mais novo para o mais antigo. */

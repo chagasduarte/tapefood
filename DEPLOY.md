@@ -45,6 +45,48 @@ unset ADMIN_EMAIL ADMIN_SENHA
 
 Depois acesse `/admin`. As lojas se cadastram em `/painel` e aparecem depois de aprovadas. Não há lojas de exemplo em produção.
 
+## Avisos por e-mail
+
+O dono da plataforma recebe um e-mail a cada loja cadastrada e a cada pedido novo. O e-mail não leva nome, telefone nem endereço de cliente. Sem configuração, nada é enviado e o resto funciona igual.
+
+**1. Senha de app do Gmail** (a senha normal da conta não funciona):
+
+1. Na conta que vai **enviar**, ative a verificação em duas etapas (<https://myaccount.google.com/security>).
+2. Abra <https://myaccount.google.com/apppasswords>, dê o nome `TapeFoods` e crie.
+3. Copie as 16 letras. Elas aparecem uma vez só.
+
+**2. No servidor**, atualize o `docker-compose.yml` (o watchtower troca só a imagem, não este arquivo) e edite o `.env`:
+
+```bash
+cd ~/apps/tapefoods
+cp docker-compose.yml docker-compose.yml.anterior
+curl -fsSO https://raw.githubusercontent.com/chagasduarte/tapefood/main/deploy/docker-compose.yml
+nano .env
+```
+
+```
+SMTP_HOST=smtp.gmail.com
+SMTP_PORTA=587
+SMTP_USUARIO=conta-que-envia@gmail.com
+SMTP_SENHA=as 16 letras
+AVISO_EMAIL_PARA=quem-recebe@exemplo.com
+URL_PUBLICA=https://endereco-do-site
+```
+
+```bash
+docker compose up -d --wait
+```
+
+**3. Teste** (precisa da versão do app que já tem os avisos):
+
+```bash
+docker compose exec app node_modules/.bin/tsx src/server/email/teste.ts
+```
+
+`EAUTH` quer dizer usuário ou senha de app errados; `ETIMEDOUT` ou `ESOCKET`, que o servidor não alcança o SMTP (porta bloqueada). Falhas de envio aparecem em `docker compose logs app`.
+
+Para não estourar a cota, há um teto por hora e por dia: 10 e 40 avisos de cadastro, 60 e 300 de pedido. O que passar disso não é enviado (os pedidos continuam no painel).
+
 ## Backup
 
 `crontab -e`:

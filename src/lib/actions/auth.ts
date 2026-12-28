@@ -5,6 +5,7 @@ import { abrirSessao, encerrarSessao, usuarioAtual } from "@/server/auth/sessao"
 import { banco } from "@/server/db";
 import * as t from "@/server/db/schema";
 import { criarCadastro } from "@/server/dados/cadastro";
+import { avisarCadastro } from "@/server/email/avisos";
 import { dentroDoLimite, ipDeQuemChama } from "@/server/limite";
 import { falha, invalido } from "@/server/resposta";
 import { esquemaCadastro, esquemaEmail } from "../validacao/painel";
@@ -49,6 +50,7 @@ export async function cadastrarLoja(entrada: EntradaCadastro): Promise<Resultado
   if (!dados.success) return invalido(dados.error);
   const criado = await criarCadastro(dados.data);
   if (!criado) return falha("EMAIL_EM_USO", "Já existe uma conta com esse e-mail.");
+  avisarCadastro(dados.data.loja);
   await abrirSessao(criado.usuarioId);
   return { ok: true, slug: criado.slug };
 }

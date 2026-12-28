@@ -29,6 +29,14 @@ services:
     <<: *log
     environment:
       DATABASE_URL: postgres://tapefoods:${POSTGRES_PASSWORD}@db:5432/tapefoods
+      # avisos por e-mail (opcionais: vazios, o app só não envia)
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORTA: ${SMTP_PORTA:-}
+      SMTP_USUARIO: ${SMTP_USUARIO:-}
+      SMTP_SENHA: ${SMTP_SENHA:-}
+      SMTP_REMETENTE: ${SMTP_REMETENTE:-}
+      AVISO_EMAIL_PARA: ${AVISO_EMAIL_PARA:-}
+      URL_PUBLICA: ${URL_PUBLICA:-}
     # padrão: só a própria máquina (acesso pelo túnel). ENDERECO=0.0.0.0 libera a rede local por IPv4
     ports:
       - "${ENDERECO:-127.0.0.1}:${PORTA:-8070}:3000"

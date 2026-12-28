@@ -1,6 +1,7 @@
 "use server";
 /** Endpoints públicos: o que chega aqui não é confiável. */
 import { buscarPedidosPublicos, gravarPedido, idDePedido } from "@/server/dados/pedidos";
+import { avisarPedido } from "@/server/email/avisos";
 import { dentroDoLimite, ipDeQuemChama } from "@/server/limite";
 import { esquemaEntradaPedido } from "../validacao/pedido";
 import type { EntradaPedido, PedidoPublico, ResultadoPedido } from "../types";
@@ -12,7 +13,9 @@ export async function enviarPedido(entrada: EntradaPedido): Promise<ResultadoPed
 
   const dados = esquemaEntradaPedido.safeParse(entrada);
   if (!dados.success) return { ok: false, erro: "DADOS_INVALIDOS" };
-  return gravarPedido(dados.data);
+  const { resultado, novo } = await gravarPedido(dados.data);
+  if (novo) avisarPedido(novo);
+  return resultado;
 }
 
 /** Só devolve os pedidos cujos ids quem chama já conhece. */
