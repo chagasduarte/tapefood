@@ -1,10 +1,6 @@
-# Produção. Nome próprio de projeto: não encosta no banco de desenvolvimento ("tapefoods").
+# Produção. Fica no servidor em ~/apps/tapefoods, junto do .env.
+# O HTTPS e o domínio são do túnel da Cloudflare, que aponta para 127.0.0.1:${PORTA}.
 name: tapefoods-prod
-
-x-app: &app
-  image: tapefoods-app:${VERSAO:-local}
-  environment:
-    DATABASE_URL: postgres://tapefoods:${POSTGRES_PASSWORD:?defina no .env}@db:5432/tapefoods
 
 x-log: &log
   logging:
@@ -27,21 +23,21 @@ services:
       interval: 3s
       retries: 30
 
-  # roda e termina antes de o app subir
-  migrar:
-    <<: [*app, *log]
-    command: ["node_modules/.bin/tsx", "src/server/db/migrar.ts"]
-    depends_on:
-      db: { condition: service_healthy }
-
   app:
-    <<: [*app, *log]
+    image: ghcr.io/chagasduarte/tapefood:${VERSAO:-latest}
     restart: unless-stopped
+    <<: *log
+    environment:
+      DATABASE_URL: postgres://tapefoods:${POSTGRES_PASSWORD}@db:5432/tapefoods
+    # só na própria máquina: de fora, o acesso é pelo túnel
+    ports:
+      - "127.0.0.1:${PORTA:-8070}:3000"
     volumes:
       - fotos:/dados/fotos
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
     depends_on:
       db: { condition: service_healthy }
-      migrar: { condition: service_completed_successfully }
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/saude').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
       interval: 10s
@@ -49,24 +45,6 @@ services:
       start_period: 90s
       retries: 3
 
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    <<: *log
-    environment:
-      DOMINIO: ${DOMINIO:?defina no .env}
-    ports:
-      - "${HTTP_PORTA:-80}:80"
-      - "${HTTPS_PORTA:-443}:443"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_dados:/data
-      - caddy_config:/config
-    depends_on:
-      app: { condition: service_healthy }
-
 volumes:
   banco:
   fotos:
-  caddy_dados:
-  caddy_config:

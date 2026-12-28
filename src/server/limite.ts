@@ -14,7 +14,7 @@ export function dentroDoLimite(chave: string, maximo: number, janelaMs: number) 
   return ok;
 }
 
-/** Atrás do proxy (Caddy), o último endereço da lista é o que ele viu. */
+/** Atrás da Cloudflare, o último endereço da lista é o que ela viu. */
 export async function ipDeQuemChama() {
   return (await headers()).get("x-forwarded-for")?.split(",").at(-1)?.trim() ?? "sem-ip";
 }
