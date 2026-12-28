@@ -1,0 +1,14 @@
+.git
+.github
+node_modules
+.next
+.next-*
+.env*
+.dados
+*.tsbuildinfo
+next-env.d.ts
+deploy/*
+!deploy/iniciar.sh
+# dados fictícios e contas de teste nunca vão para produção
+src/server/db/seed.ts
+src/server/db/seed-lojistas.ts

@@ -28,3 +28,7 @@ Vitrine em `/`, painel do lojista em `/painel` e aprovação de lojas em `/admin
 ## O que ainda falta
 
 Publicação com HTTPS, backup, aviso de pedido com o celular bloqueado e aviso de privacidade (fase B5). Lojas e produtos são fictícios.
+
+## Publicar
+
+Passo a passo do servidor, deploy e backup em [`DEPLOY.md`](DEPLOY.md). O CI roda em `.github/workflows/ci.yml`.

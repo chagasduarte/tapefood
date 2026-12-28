@@ -1,0 +1,55 @@
+name: Deploy
+
+# Só manualmente ou por tag de versão (v1.0.0). Sem os segredos, termina sem fazer nada.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    outputs:
+      pronto: ${{ steps.segredos.outputs.pronto }}
+    steps:
+      - id: segredos
+        env:
+          TEM_TUDO: ${{ secrets.VPS_HOST != '' && secrets.VPS_USUARIO != '' && secrets.VPS_CHAVE_SSH != '' && secrets.VPS_KNOWN_HOSTS != '' }}
+        run: |
+          echo "pronto=$TEM_TUDO" >> "$GITHUB_OUTPUT"
+          [ "$TEM_TUDO" = true ] || echo "::notice::Deploy ignorado: faltam os segredos VPS_* (veja DEPLOY.md)."
+
+  ci:
+    needs: conferir
+    if: needs.conferir.outputs.pronto == 'true'
+    uses: ./.github/workflows/ci.yml
+
+  publicar:
+    needs: [conferir, ci]
+    if: needs.conferir.outputs.pronto == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: producao
+    # um deploy de cada vez, sem cancelar o que está no meio
+    concurrency:
+      group: deploy-producao
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar SSH
+        env:
+          CHAVE: ${{ secrets.VPS_CHAVE_SSH }}
+          CONHECIDOS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$CHAVE" > ~/.ssh/id_ed25519)
+          printf '%s\n' "$CONHECIDOS" > ~/.ssh/known_hosts
+      - name: Publicar
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          USUARIO: ${{ secrets.VPS_USUARIO }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: ./deploy/enviar.sh "$USUARIO@$HOST" "${TAG:-${GITHUB_SHA::12}}"

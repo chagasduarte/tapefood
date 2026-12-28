@@ -260,3 +260,7 @@ Até a B2, o painel não recebe os pedidos dos clientes, e as alterações feita
 Servidor pronto: login, cadastro, pedidos do lojista com polling e status, vendas, loja, cardápio, fotos e aprovação pelo admin. Falta ligar as telas do painel (front).
 
 Ficaram de fora: `reordenar`, o CSV no servidor (o painel gera com `lib/vendas.ts`), limpeza de fotos que deixaram de ser usadas e Web Push (B5). Em produção, `FOTOS_DIR` precisa ser um volume com backup.
+
+## 20. Publicação (parte da B5)
+
+Docker, Caddy, backup e deploy prontos e testados localmente; passo a passo em `DEPLOY.md`. A imagem é montada fora do servidor, sem banco, e as páginas são geradas na subida (`--experimental-build-mode`, opção experimental do Next: conferir ao atualizar a versão).
