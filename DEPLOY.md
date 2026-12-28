@@ -57,6 +57,10 @@ Os arquivos ficam cifrados em `backups/`. Para copiar para fora do servidor, ins
 
 Restaurar (SUBSTITUI banco e fotos, pede confirmação): `./restaurar.sh 20270101-043000`.
 
+## Acesso pela rede local
+
+Para acessar sem passar pela Cloudflare, ponha `ENDERECO=0.0.0.0` no `.env` do servidor e rode `docker compose up -d`: o site fica em `http://IP_DO_SERVIDOR:8070`. Sem HTTPS não há instalação como app, e as senhas trafegam sem criptografia na rede.
+
 ## Dia a dia
 
 ```bash

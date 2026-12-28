@@ -29,9 +29,9 @@ services:
     <<: *log
     environment:
       DATABASE_URL: postgres://tapefoods:${POSTGRES_PASSWORD}@db:5432/tapefoods
-    # só na própria máquina: de fora, o acesso é pelo túnel
+    # padrão: só a própria máquina (acesso pelo túnel). ENDERECO=0.0.0.0 libera a rede local por IPv4
     ports:
-      - "127.0.0.1:${PORTA:-8070}:3000"
+      - "${ENDERECO:-127.0.0.1}:${PORTA:-8070}:3000"
     volumes:
       - fotos:/dados/fotos
     labels:
