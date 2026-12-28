@@ -12,7 +12,8 @@
     "db:migrar": "drizzle-kit migrate",
     "db:seed": "tsx src/server/db/seed.ts",
     "admin:criar": "tsx src/server/db/criar-admin.ts",
-    "test": "tsx --test src/server/dominio/*.test.ts"
+    "test": "tsx --test src/server/dominio/*.test.ts",
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^6.0.1",
@@ -41,5 +42,8 @@
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

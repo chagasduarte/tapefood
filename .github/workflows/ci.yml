@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: tapefoods
+          POSTGRES_PASSWORD: tapefoods
+          POSTGRES_DB: tapefoods
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tapefoods"
+          --health-interval 2s
+          --health-retries 30
+    env:
+      # banco descartável, só deste job
+      DATABASE_URL: postgres://tapefoods:tapefoods@127.0.0.1:5432/tapefoods
+      SEED_SENHA: senha-so-do-ci
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      # o build lê o catálogo do banco, então ele precisa existir antes
+      - run: npm run db:migrar
+      - run: npm run db:seed
+      - run: npm run build
