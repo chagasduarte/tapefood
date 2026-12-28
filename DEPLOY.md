@@ -24,6 +24,13 @@ chmod +x backup.sh restaurar.sh
 docker compose up -d --wait
 ```
 
+Se o download responder `denied`, há um login antigo do `ghcr.io` no servidor. A imagem é pública, então baixe sem ele e suba de novo:
+
+```bash
+d=$(mktemp -d) && DOCKER_CONFIG=$d docker pull ghcr.io/chagasduarte/tapefood:latest; rm -rf $d
+docker compose up -d --wait
+```
+
 No painel da Cloudflare (Zero Trust → Networks → Tunnels → seu túnel → Public Hostname), adicione o endereço desejado com o serviço `HTTP` `localhost:8070`.
 
 ## Administrador
