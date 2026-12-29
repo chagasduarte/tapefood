@@ -3,6 +3,7 @@
 import { buscarPedidosPublicos, gravarPedido, idDePedido } from "@/server/dados/pedidos";
 import { avisarPedido } from "@/server/email/avisos";
 import { dentroDoLimite, ipDeQuemChama } from "@/server/limite";
+import { renovarVitrine } from "@/server/vitrine";
 import { esquemaEntradaPedido } from "../validacao/pedido";
 import type { EntradaPedido, PedidoPublico, ResultadoPedido } from "../types";
 
@@ -13,7 +14,8 @@ export async function enviarPedido(entrada: EntradaPedido): Promise<ResultadoPed
 
   const dados = esquemaEntradaPedido.safeParse(entrada);
   if (!dados.success) return { ok: false, erro: "DADOS_INVALIDOS" };
-  const { resultado, novo } = await gravarPedido(dados.data);
+  const { resultado, novo, esgotou } = await gravarPedido(dados.data);
+  if (esgotou) renovarVitrine(dados.data.lojaSlug);
   if (novo) avisarPedido(novo);
   return resultado;
 }

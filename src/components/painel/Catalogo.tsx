@@ -1,6 +1,6 @@
 "use client";
 import { ImageOff } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { EditorProduto } from "./EditorProduto";
 import { usePainel } from "./Shell";
 import { principal, secundario } from "./estilos";
@@ -10,12 +10,17 @@ import { pausarProduto, removerProduto, salvarProduto } from "@/lib/actions/loja
 import type { Produto } from "@/lib/types";
 
 export function Catalogo() {
-  const { loja, produtos, mudarProdutos } = usePainel();
+  const { loja, produtos, mudarProdutos, recarregar } = usePainel();
   /** undefined = fechado, null = produto novo */
   const [editando, setEditando] = useState<Produto | null | undefined>(undefined);
   const [removendo, setRemovendo] = useState("");
   const secoes = [...new Set(produtos.map((p) => p.secao))];
   const [erro, setErro] = useState("");
+
+  // o estoque muda a cada venda: busca de novo ao abrir a aba
+  useEffect(() => {
+    recarregar();
+  }, [recarregar]);
 
   /** devolve o texto do erro, ou "" se salvou */
   async function salvar(p: Produto) {
@@ -67,14 +72,16 @@ export function Catalogo() {
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="flex justify-between gap-4 font-semibold">
-                      <span>{p.nome}{p.pausado && <span className="ml-2 rounded-full bg-amarelo px-2 py-0.5 text-sm">Esgotado</span>}</span>
+                      <span>{p.nome}{(p.pausado || p.estoque === 0) && <span className="ml-2 rounded-full bg-amarelo px-2 py-0.5 text-sm">Esgotado</span>}</span>
                       <span className="shrink-0 tabular-nums">{reais(p.preco)}</span>
                     </div>
                     <p className="text-sm text-suave">{p.descricao}</p>
+                    {p.estoque != null && <p className="mt-1 text-sm font-semibold tabular-nums">{p.estoque} em estoque</p>}
                   </div>
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <button type="button" className={secundario} onClick={() => pausar(p)}>{p.pausado ? "Voltar a vender" : "Marcar como esgotado"}</button>
+                  {/* sem estoque, o que resolve é repor a quantidade em Editar */}
+                  {p.estoque !== 0 && <button type="button" className={secundario} onClick={() => pausar(p)}>{p.pausado ? "Voltar a vender" : "Marcar como esgotado"}</button>}
                   <button type="button" className={secundario} onClick={() => setEditando(p)}>Editar</button>
                   {removendo === p.id ? (
                     <>

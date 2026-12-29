@@ -93,7 +93,9 @@ export const produto = pgTable("produto", {
   pausado: boolean().notNull().default(false),
   arquivadoEm: timestamp("arquivado_em", { withTimezone: true }),
   ordem: integer().notNull().default(0),
-}, (t) => [index().on(t.lojaId), check("preco_positivo", sql`${t.preco} >= 0`)]);
+  /** Nulo = sem controle de estoque. */
+  estoque: integer(),
+}, (t) => [index().on(t.lojaId), check("preco_positivo", sql`${t.preco} >= 0`), check("estoque_positivo", sql`${t.estoque} >= 0`)]);
 
 export const grupoOpcoes = pgTable("grupo_opcoes", {
   id: id(),
@@ -152,6 +154,8 @@ export const pedidoItem = pgTable("pedido_item", {
   quantidade: integer().notNull(),
   adicionais: jsonb().$type<{ opcaoId: string; nome: string }[]>().notNull(),
   observacao: text().notNull().default(""),
+  /** Se a venda descontou do estoque: só o que saiu volta no cancelamento. */
+  baixouEstoque: boolean("baixou_estoque").notNull().default(false),
   ordem: integer().notNull().default(0),
 }, (t) => [index().on(t.pedidoId), check("item_valido", sql`${t.quantidade} > 0 and ${t.precoUnitario} >= 0`)]);
 

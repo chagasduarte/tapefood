@@ -43,7 +43,7 @@ const novaChave = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (
 
 const MENSAGEM: Record<Exclude<ErroPedido, "PRECO_MUDOU">, string> = {
   LOJA_FECHADA: "A loja está fechada agora. Sua sacola fica guardada.",
-  ITEM_INDISPONIVEL: "Um item da sacola saiu do cardápio. Volte à sacola e remova o item.",
+  ITEM_INDISPONIVEL: "Um item da sacola esgotou ou não tem essa quantidade. Volte à sacola e diminua ou remova o item.",
   OPCAO_INVALIDA: "Um adicional da sacola mudou. Remova o item e escolha de novo.",
   BAIRRO_NAO_ATENDIDO: "A loja não entrega nesse bairro. Escolha outro ou retire na loja.",
   DADOS_INVALIDOS: "Confira os dados do pedido e tente de novo.",

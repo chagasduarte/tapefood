@@ -9,7 +9,7 @@ import { meuPainel } from "@/lib/actions/loja";
 import type { Loja, Produto, SituacaoCadastro } from "@/lib/types";
 
 type Dados = { loja: Loja; produtos: Produto[]; situacaoCadastro: SituacaoCadastro };
-type Painel = Dados & { mudarLoja: (parte: Partial<Loja>) => void; mudarProdutos: (f: (atual: Produto[]) => Produto[]) => void };
+type Painel = Dados & { mudarLoja: (parte: Partial<Loja>) => void; mudarProdutos: (f: (atual: Produto[]) => Produto[]) => void; recarregar: () => Promise<void> };
 
 const Contexto = createContext<Painel | null>(null);
 
@@ -53,6 +53,7 @@ function Area({ children, rota }: { children: React.ReactNode; rota: string }) {
 
   const painel: Painel = {
     ...dados,
+    recarregar: carregar,
     mudarLoja: (parte) => setDados((d) => d && { ...d, loja: { ...d.loja, ...parte } }),
     mudarProdutos: (f) => setDados((d) => d && { ...d, produtos: f(d.produtos) }),
   };

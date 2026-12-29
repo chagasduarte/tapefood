@@ -77,6 +77,13 @@ export const esquemaProduto = z.object({
   descricao: texto(200),
   preco: centavos.min(1, "Informe o preço."),
   pausado: z.boolean().optional(),
+  /** Ausente mantém, null desliga o controle. */
+  estoque: z.number({ error: "O estoque é um número inteiro, como 20." })
+    .int("O estoque é um número inteiro, como 20.")
+    .min(0, "O estoque não pode ser negativo.")
+    .max(99_999, "O estoque vai até 99999.")
+    .nullable()
+    .optional(),
   fotoUrl: z.string().max(200).optional(),
   grupos: z.array(z
     .object({

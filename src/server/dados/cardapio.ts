@@ -16,7 +16,7 @@ export async function lerMinhaLoja(lojaId: string) {
   return loja;
 }
 
-export const lerMeusProdutos = (lojaId: string) => consultarProdutos(banco(), eq(t.loja.id, lojaId));
+export const lerMeusProdutos = (lojaId: string) => consultarProdutos(banco(), eq(t.loja.id, lojaId), { dono: true });
 
 export async function gravarLoja(lojaId: string, { horarios, taxasPorBairro, fotoUrl, endereco, enderecoDetalhado, ...dados }: z.output<typeof esquemaLoja>) {
   await banco().transaction(async (tx) => {

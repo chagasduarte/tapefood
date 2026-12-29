@@ -9,6 +9,7 @@ import type { Categoria, Loja, Produto } from "@/lib/types";
 import { banco } from "../db";
 import type { Executor } from "../db/conexao";
 import * as t from "../db/schema";
+import { visaoDoEstoque } from "../dominio/estoque";
 
 export async function lojasPublicas(): Promise<Loja[]> {
   "use cache";
@@ -58,7 +59,8 @@ export async function consultarLojas(db: Executor, onde: SQL | undefined): Promi
   });
 }
 
-export async function consultarProdutos(db: Executor, daLoja: SQL | undefined): Promise<Produto[]> {
+/** `dono` inclui a quantidade em estoque: só para o painel da própria loja. */
+export async function consultarProdutos(db: Executor, daLoja: SQL | undefined, { dono = false } = {}): Promise<Produto[]> {
   const linhas = await db
     .select({ produto: t.produto, secao: t.secao.nome, lojaSlug: t.loja.slug, lojaId: t.loja.id })
     .from(t.produto)
@@ -83,7 +85,7 @@ export async function consultarProdutos(db: Executor, daLoja: SQL | undefined): 
       nome: p.nome,
       descricao: p.descricao,
       preco: p.preco,
-      ...(p.pausado && { pausado: true }),
+      ...visaoDoEstoque(p, dono),
       ...(p.fotoUrl && { fotoUrl: p.fotoUrl }),
       ...(doProduto.length && {
         grupos: doProduto.map((g) => ({

@@ -23,6 +23,8 @@ export function EditorProduto({ produto, lojaSlug, secoes, aoSalvar, aoFechar }:
   const [preco, setPreco] = useState(produto ? deCentavos(produto.preco) : "");
   const [grupos, setGrupos] = useState<Grupo[]>(() =>
     (produto?.grupos ?? []).map((g) => ({ id: g.id, nome: g.nome, obrigatorio: g.min > 0, max: g.max, opcoes: g.opcoes.map((o) => ({ ...o, preco: deCentavos(o.preco) })) })));
+  const estoqueInicial = produto?.estoque?.toString() ?? "";
+  const [estoque, setEstoque] = useState(estoqueInicial);
   const [erro, setErro] = useState("");
   const [fotoUrl, setFotoUrl] = useState(produto?.fotoUrl);
   const [enviandoFoto, setEnviandoFoto] = useState(false);
@@ -39,6 +41,7 @@ export function EditorProduto({ produto, lojaSlug, secoes, aoSalvar, aoFechar }:
       (!nome.trim() && "Informe o nome.") ||
       (!secao.trim() && "Informe a seção, como Bebidas.") ||
       (!(valor > 0) && "Informe o preço, como 12,50.") ||
+      (!/^\d{0,5}$/.test(estoque.trim()) && "O estoque é um número inteiro, como 20.") ||
       (grupos.some((g) => !g.nome.trim() || !g.opcoes.length) && "Cada grupo precisa de nome e de ao menos uma opção.") ||
       (grupos.some((g) => g.opcoes.some((o) => !o.nome.trim() || Number.isNaN(paraCentavos(o.preco || "0")))) && "Confira o nome e o preço das opções.");
     if (problema) return setErro(problema);
@@ -53,6 +56,8 @@ export function EditorProduto({ produto, lojaSlug, secoes, aoSalvar, aoFechar }:
       secao: secao.trim(),
       descricao: descricao.trim(),
       preco: valor,
+      // só vai quando o dono mexeu no campo: salvar o resto não desfaz as vendas feitas com o editor aberto
+      estoque: estoque === estoqueInicial ? undefined : estoque.trim() ? Number(estoque) : null,
       grupos: grupos.map((g) => ({
         id: g.id,
         nome: g.nome.trim(),
@@ -77,6 +82,11 @@ export function EditorProduto({ produto, lojaSlug, secoes, aoSalvar, aoFechar }:
         </label>
         <label className="block font-semibold">Descrição<input value={descricao} onChange={(e) => setDescricao(e.target.value)} maxLength={140} className={campo} /></label>
         <label className="block font-semibold">Preço (R$)<input inputMode="decimal" value={preco} onChange={(e) => setPreco(e.target.value)} className={campo} /></label>
+
+        <label className="block font-semibold">Quantidade em estoque
+          <input inputMode="numeric" value={estoque} onChange={(x) => setEstoque(x.target.value)} aria-describedby="ajuda-estoque" className={campo} />
+        </label>
+        <p id="ajuda-estoque" className="text-sm text-suave">Cada venda desconta daqui e, ao chegar a zero, o produto aparece como esgotado. Deixe em branco para não controlar.</p>
 
         <CampoFoto url={fotoUrl} rotulo="Foto" aoMudar={setFotoUrl} aoEnviar={setEnviandoFoto} />
 

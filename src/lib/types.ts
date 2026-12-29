@@ -51,6 +51,11 @@ export type Produto = {
   descricao: string;
   preco: number;
   pausado?: boolean;
+  /**
+   * Unidades em estoque, visível só para o dono; a vitrine nunca recebe.
+   * Ao salvar: ausente mantém o valor, null desliga o controle, número define.
+   */
+  estoque?: number | null;
   grupos?: GrupoOpcoes[];
   fotoUrl?: string;
 };
