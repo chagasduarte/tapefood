@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { CamposEndereco, ENDERECO_VAZIO } from "./CamposEndereco";
 import { mensagemDe } from "./chamar";
 import { campo, principal } from "./estilos";
 import { cadastrarLoja, entrar } from "@/lib/actions/auth";
@@ -11,6 +12,7 @@ export function Entrar() {
   const [criando, setCriando] = useState(false);
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const [endereco, setEndereco] = useState(ENDERECO_VAZIO);
 
   async function enviar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -24,7 +26,7 @@ export function Entrar() {
         ? await cadastrarLoja({
             email: texto("email"),
             senha,
-            loja: { nome: texto("nome"), descricao: texto("descricao"), categoria: texto("categoria") as Categoria, whatsapp: texto("whatsapp").replace(/\D/g, ""), endereco: texto("endereco") },
+            loja: { nome: texto("nome"), descricao: texto("descricao"), categoria: texto("categoria") as Categoria, whatsapp: texto("whatsapp").replace(/\D/g, ""), endereco: { ...endereco, uf: endereco.uf.toUpperCase() } },
           })
         : await entrar(texto("email"), senha);
       if (!r.ok) {
@@ -61,7 +63,11 @@ export function Entrar() {
               <select name="categoria" required className={campo}>{CATEGORIAS.map((c) => <option key={c}>{c}</option>)}</select>
             </label>
             {entrada("whatsapp", "WhatsApp (55 + DDD + número)", { inputMode: "tel" })}
-            {entrada("endereco", "Endereço da loja", { maxLength: 120 })}
+            <fieldset>
+              <legend className="mb-2 font-titulo text-xl font-bold">Endereço da loja</legend>
+              <p className="mb-3 text-sm text-suave">Este endereço aparece para os clientes. Se você vende de casa, saiba que ele ficará visível.</p>
+              <CamposEndereco valor={endereco} aoMudar={setEndereco} />
+            </fieldset>
           </>
         )}
         {erro && <p role="alert" className="rounded-xl bg-amarelo p-3">{erro}</p>}

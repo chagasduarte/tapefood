@@ -1,0 +1,1 @@
+ALTER TABLE "loja" ADD COLUMN "endereco_detalhado" jsonb;

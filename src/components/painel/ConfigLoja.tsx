@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { usePainel } from "./Shell";
 import { campo, deCentavos, paraCentavos, principal, secundario } from "./estilos";
+import { CamposEndereco, ENDERECO_VAZIO } from "./CamposEndereco";
 import { chamar } from "./chamar";
 import { CampoFoto } from "./Foto";
 import { pausarLoja, salvarLoja } from "@/lib/actions/loja";
@@ -54,6 +55,9 @@ function Formulario({ loja }: { loja: Loja }) {
   const [dados, setDados] = useState(loja);
   const [bairros, setBairros] = useState(loja.taxasPorBairro.map((b) => ({ bairro: b.bairro, taxa: deCentavos(b.taxa) })));
   const [erro, setErro] = useState("");
+  // loja antiga só tem o texto: os campos começam vazios e só valem se forem preenchidos
+  const [endereco, setEndereco] = useState(loja.enderecoDetalhado ?? ENDERECO_VAZIO);
+  const preencheuEndereco = !!loja.enderecoDetalhado || Object.values(endereco).some(Boolean);
   const [salvo, setSalvo] = useState(false);
   const mudar = (parte: Partial<Loja>) => { setDados((d) => ({ ...d, ...parte })); setSalvo(false); };
   const mudarBairros = (lista: typeof bairros) => { setBairros(lista); setSalvo(false); };
@@ -75,7 +79,8 @@ function Formulario({ loja }: { loja: Loja }) {
     setErro(problema || "");
     if (problema) return;
     setEnviando(true);
-    const r = await chamar(() => salvarLoja({ ...dados, whatsapp, taxasPorBairro: taxas }));
+    const enderecoDetalhado = preencheuEndereco ? { ...endereco, uf: endereco.uf.toUpperCase() } : undefined;
+    const r = await chamar(() => salvarLoja({ ...dados, whatsapp, taxasPorBairro: taxas, enderecoDetalhado }));
     setEnviando(false);
     if (!r.ok) return setErro(r.mensagem);
     setDados(r.loja);
@@ -103,7 +108,6 @@ function Formulario({ loja }: { loja: Loja }) {
         {texto("nome", "Nome da loja")}
         {texto("descricao", "Descrição curta")}
         {texto("whatsapp", "WhatsApp (55 + DDD + número)")}
-        {texto("endereco", "Endereço para retirada")}
         <CampoFoto url={dados.fotoUrl} rotulo="Foto da loja" aoMudar={(fotoUrl) => mudar({ fotoUrl })} />
         <div className="flex gap-3">
           {(["tempoMin", "tempoMax"] as const).map((k) => (
@@ -113,6 +117,12 @@ function Formulario({ loja }: { loja: Loja }) {
             </label>
           ))}
         </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="mb-2 font-titulo text-xl font-bold">Endereço</legend>
+        {!loja.enderecoDetalhado && <p className="mb-3 text-suave">Endereço atual: {loja.endereco || "não informado"}. Digite o CEP para atualizar.</p>}
+        <CamposEndereco valor={endereco} obrigatorio={preencheuEndereco} aoMudar={(f) => { setEndereco(f); setSalvo(false); }} />
       </fieldset>
 
       <fieldset>

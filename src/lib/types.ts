@@ -20,8 +20,10 @@ export type Loja = {
   /** Só dígitos, com DDI e DDD. */
   whatsapp: string;
   chavePix: string;
-  /** Onde o cliente retira o pedido. */
+  /** Onde o cliente retira o pedido. Texto pronto, montado pelo servidor. */
   endereco: string;
+  /** Ausente nas lojas cadastradas antes do endereço por CEP. */
+  enderecoDetalhado?: EnderecoLoja;
   formasPagamento: FormaPagamento[];
   aceitaRetirada: boolean;
   aceitaEntrega: boolean;
@@ -151,10 +153,23 @@ export type Sessao = {
   loja: { slug: string; nome: string; situacaoCadastro: SituacaoCadastro } | null;
 };
 
+export type EnderecoLoja = {
+  /** 8 dígitos. */
+  cep: string;
+  rua: string;
+  /** "S/N" quando não houver. */
+  numero: string;
+  complemento: string;
+  bairro: string;
+  cidade: string;
+  /** Sigla com 2 letras. */
+  uf: string;
+};
+
 export type EntradaCadastro = {
   email: string;
   senha: string;
-  loja: { nome: string; descricao: string; categoria: Categoria; whatsapp: string; endereco: string };
+  loja: { nome: string; descricao: string; categoria: Categoria; whatsapp: string; endereco: EnderecoLoja };
 };
 
 export type CadastroAdmin = {

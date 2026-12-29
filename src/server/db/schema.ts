@@ -3,6 +3,7 @@ import { relations, sql } from "drizzle-orm";
 import {
   boolean, check, index, integer, jsonb, pgEnum, pgTable, primaryKey, smallint, text, timestamp, unique,
 } from "drizzle-orm/pg-core";
+import type { EnderecoLoja } from "../../lib/types";
 
 export const papel = pgEnum("papel", ["lojista", "admin"]);
 export const situacaoCadastro = pgEnum("situacao_cadastro", ["pendente", "aprovada", "bloqueada"]);
@@ -39,7 +40,10 @@ export const loja = pgTable("loja", {
   cor: text().notNull(),
   whatsapp: text().notNull(),
   chavePix: text("chave_pix").notNull(),
+  /** Texto exibido. Montado a partir de enderecoDetalhado, quando houver. */
   endereco: text().notNull(),
+  /** Nulo nas lojas cadastradas antes do endereço por CEP. */
+  enderecoDetalhado: jsonb("endereco_detalhado").$type<EnderecoLoja>(),
   formasPagamento: formaPagamento("formas_pagamento").array().notNull(),
   aceitaRetirada: boolean("aceita_retirada").notNull(),
   aceitaEntrega: boolean("aceita_entrega").notNull(),

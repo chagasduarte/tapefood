@@ -11,6 +11,24 @@ const forma = z.enum(["pix", "cartao", "dinheiro"]);
 export const esquemaEmail = z.string().trim().toLowerCase().pipe(z.email("Informe um e-mail válido.").max(160));
 export const esquemaSenha = z.string().min(8, "A senha precisa de ao menos 8 caracteres.").max(128);
 
+const UFS = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
+/** `falta` sem texto torna o campo opcional. */
+const campo = (max: number, longo: string, falta?: string) =>
+  z.string({ error: falta }).trim().max(max, longo).min(falta ? 1 : 0, falta);
+
+export const esquemaEnderecoLoja = z.object(
+  {
+    cep: z.string({ error: "Informe o CEP." }).transform((v) => v.replace(/\D/g, "")).pipe(z.string().length(8, "O CEP precisa ter 8 números.")),
+    rua: campo(120, "A rua está longa demais.", "Informe a rua."),
+    numero: campo(20, "O número está longo demais.", "Informe o número, ou S/N."),
+    complemento: campo(60, "O complemento está longo demais.").default(""),
+    bairro: campo(80, "O bairro está longo demais.", "Informe o bairro."),
+    cidade: campo(80, "A cidade está longa demais.", "Informe a cidade."),
+    uf: z.string({ error: "Informe o estado." }).trim().toUpperCase().refine((v) => UFS.includes(v), "Informe o estado com 2 letras, como CE."),
+  },
+  { error: "Informe o endereço." },
+);
+
 export const esquemaCadastro = z.object({
   email: esquemaEmail,
   senha: esquemaSenha,
@@ -19,7 +37,7 @@ export const esquemaCadastro = z.object({
     descricao: texto(120),
     categoria,
     whatsapp,
-    endereco: texto(120, "Informe o endereço."),
+    endereco: esquemaEnderecoLoja,
   }),
 });
 
@@ -31,7 +49,9 @@ export const esquemaLoja = z
     categoria,
     cor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
     whatsapp,
-    endereco: texto(120),
+    /** Só vale para loja sem endereço detalhado; comporta o texto montado pelo servidor. */
+    endereco: texto(400),
+    enderecoDetalhado: esquemaEnderecoLoja.optional(),
     chavePix: texto(120),
     formasPagamento: z.array(forma).min(1, "Marque ao menos uma forma de pagamento.").transform((f) => [...new Set(f)]),
     aceitaEntrega: z.boolean(),

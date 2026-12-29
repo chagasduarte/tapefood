@@ -1,11 +1,12 @@
 /** Configuração da loja e cardápio, do ponto de vista do dono. */
 import "server-only";
-import { and, eq, isNull, max } from "drizzle-orm";
+import { and, eq, isNull, max, sql } from "drizzle-orm";
 import type { z } from "zod";
 import type { esquemaLoja, esquemaProduto } from "@/lib/validacao/painel";
 import { banco } from "../db";
 import type { Executor } from "../db/conexao";
 import * as t from "../db/schema";
+import { textoDoEndereco } from "../dominio/endereco";
 import { consultarLojas, consultarProdutos } from "./catalogo";
 
 const MAX_PRODUTOS = 300;
@@ -17,10 +18,18 @@ export async function lerMinhaLoja(lojaId: string) {
 
 export const lerMeusProdutos = (lojaId: string) => consultarProdutos(banco(), eq(t.loja.id, lojaId));
 
-export async function gravarLoja(lojaId: string, { horarios, taxasPorBairro, fotoUrl, ...dados }: z.output<typeof esquemaLoja>) {
+export async function gravarLoja(lojaId: string, { horarios, taxasPorBairro, fotoUrl, endereco, enderecoDetalhado, ...dados }: z.output<typeof esquemaLoja>) {
   await banco().transaction(async (tx) => {
+    // com endereço detalhado, o texto é sempre o montado aqui; sem ele, o texto livre só vale em loja antiga
     await tx.update(t.loja)
-      .set({ ...dados, ...(fotoUrl !== undefined && { fotoUrl: fotoUrl || null }) })
+      .set({
+        ...dados,
+        ...(fotoUrl !== undefined && { fotoUrl: fotoUrl || null }),
+        ...(enderecoDetalhado && { enderecoDetalhado }),
+        endereco: enderecoDetalhado
+          ? textoDoEndereco(enderecoDetalhado)
+          : sql`case when ${t.loja.enderecoDetalhado} is null then ${endereco} else ${t.loja.endereco} end`,
+      })
       .where(eq(t.loja.id, lojaId));
     await tx.delete(t.turno).where(eq(t.turno.lojaId, lojaId));
     const turnos = horarios.flatMap((turno, dia) => (turno ? [{ lojaId, dia, ...turno }] : []));

@@ -8,6 +8,13 @@
       "when": 1798429828215,
       "tag": "0000_flashy_roxanne_simpson",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798544143416,
+      "tag": "0001_endereco_da_loja",
+      "breakpoints": true
     }
   ]
 }

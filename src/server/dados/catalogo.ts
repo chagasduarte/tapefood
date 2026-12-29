@@ -48,6 +48,7 @@ export async function consultarLojas(db: Executor, onde: SQL | undefined): Promi
       whatsapp: l.whatsapp,
       chavePix: l.chavePix,
       endereco: l.endereco,
+      ...(l.enderecoDetalhado && { enderecoDetalhado: l.enderecoDetalhado }),
       formasPagamento: l.formasPagamento,
       aceitaRetirada: l.aceitaRetirada,
       aceitaEntrega: l.aceitaEntrega,
