@@ -53,7 +53,7 @@ const MENSAGEM: Record<Exclude<ErroPedido, "PRECO_MUDOU">, string> = {
 type Dados = z.infer<typeof esquema>;
 
 const campo = "mt-1 h-12 w-full rounded-xl border border-linha bg-white px-3 font-normal aria-invalid:border-erro";
-const opcao = "flex min-h-12 items-center gap-3 rounded-xl border border-linha bg-white px-4 has-checked:border-azul";
+const opcao = "flex min-h-12 items-center gap-3 rounded-xl border border-linha bg-white px-4 has-checked:border-urucum";
 
 const NOME_FORMA = { pix: "Pix direto para a loja", cartao: "Cartão na maquininha", dinheiro: "Dinheiro" };
 
@@ -74,7 +74,7 @@ export function Checkout({ lojas }: { lojas: Loja[] }) {
     return (
       <div className="pt-8">
         <h1 className="font-titulo text-3xl font-extrabold">Sua sacola está vazia</h1>
-        <Link href="/" className="mt-4 inline-flex min-h-12 items-center rounded-full bg-azul px-6 font-semibold text-white">Ver lojas</Link>
+        <Link href="/" className="mt-4 inline-flex min-h-12 items-center rounded-full bg-urucum px-6 font-semibold text-white">Ver lojas</Link>
       </div>
     );
   }
@@ -172,8 +172,8 @@ function Formulario({ loja, carrinho, aoConcluir }: { loja: Loja; carrinho: Carr
 
       <fieldset className="space-y-3">
         <legend className="mb-2 font-titulo text-xl font-bold">Como receber</legend>
-        {loja.aceitaEntrega && <label className={opcao}><input type="radio" value="entrega" {...register("tipo")} className="size-5 accent-azul" /> Entregar no meu endereço</label>}
-        {loja.aceitaRetirada && <label className={opcao}><input type="radio" value="retirada" {...register("tipo")} className="size-5 accent-azul" /> Retirar na loja</label>}
+        {loja.aceitaEntrega && <label className={opcao}><input type="radio" value="entrega" {...register("tipo")} className="size-5 accent-urucum" /> Entregar no meu endereço</label>}
+        {loja.aceitaRetirada && <label className={opcao}><input type="radio" value="retirada" {...register("tipo")} className="size-5 accent-urucum" /> Retirar na loja</label>}
         {tipo === "retirada" ? (
           <p className="text-suave">Retire em {loja.endereco}.</p>
         ) : (
@@ -196,7 +196,7 @@ function Formulario({ loja, carrinho, aoConcluir }: { loja: Loja; carrinho: Carr
       <fieldset className="space-y-3">
         <legend className="mb-2 font-titulo text-xl font-bold">Pagamento</legend>
         {loja.formasPagamento.map((f) => (
-          <label key={f} className={opcao}><input type="radio" value={f} {...register("forma")} className="size-5 accent-azul" /> {NOME_FORMA[f]}</label>
+          <label key={f} className={opcao}><input type="radio" value={f} {...register("forma")} className="size-5 accent-urucum" /> {NOME_FORMA[f]}</label>
         ))}
         {forma === "dinheiro" && (
           <label className="block font-semibold">
@@ -213,8 +213,8 @@ function Formulario({ loja, carrinho, aoConcluir }: { loja: Loja; carrinho: Carr
         <div className="flex justify-between text-lg font-bold"><dt>Total</dt><dd>{reais(total)}</dd></div>
       </dl>
 
-      {aviso && <p role="alert" className="rounded-xl bg-amarelo p-4">{aviso}</p>}
-      <button type="submit" disabled={!status?.aberta || isSubmitting} className="min-h-12 w-full rounded-full bg-azul font-semibold text-white disabled:bg-linha disabled:text-suave">
+      {aviso && <p role="alert" className="rounded-xl bg-rapadura p-4">{aviso}</p>}
+      <button type="submit" disabled={!status?.aberta || isSubmitting} className="min-h-12 w-full rounded-full bg-urucum font-semibold text-white disabled:bg-linha disabled:text-suave">
         {status && !status.aberta ? `Loja fechada. ${status.texto}` : "Fazer pedido"}
       </button>
     </form>

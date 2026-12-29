@@ -61,7 +61,7 @@ export function Admin() {
         <h1 className="font-titulo text-2xl font-extrabold">Lojas cadastradas</h1>
         <button type="button" className="min-h-11 font-semibold underline" onClick={encerrar}>Sair</button>
       </div>
-      {erro && <p role="alert" className="mt-3 rounded-xl bg-amarelo p-3">{erro}</p>}
+      {erro && <p role="alert" className="mt-3 rounded-xl bg-rapadura p-3">{erro}</p>}
       {!cadastros && !erro && <p className="mt-3 text-suave">Carregando…</p>}
       <ul className="mt-4 space-y-3">
         {cadastros?.map((c) => (

@@ -87,9 +87,9 @@ function Area({ children, rota }: { children: React.ReactNode; rota: string }) {
         </div>
       </header>
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-5">
-        {erro && <p role="alert" className="mb-4 rounded-xl bg-amarelo p-3">{erro}</p>}
+        {erro && <p role="alert" className="mb-4 rounded-xl bg-rapadura p-3">{erro}</p>}
         {dados.situacaoCadastro !== "aprovada" && (
-          <p className="mb-4 rounded-xl bg-amarelo p-3">
+          <p className="mb-4 rounded-xl bg-rapadura p-3">
             {dados.situacaoCadastro === "pendente"
               ? "Sua loja está aguardando aprovação. Você já pode montar o cardápio; ela aparece na vitrine depois de aprovada."
               : "Sua loja está bloqueada e não aparece na vitrine. Fale com o administrador."}

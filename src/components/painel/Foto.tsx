@@ -60,7 +60,7 @@ export function CampoFoto({ url, rotulo, aoMudar, aoEnviar }: { url?: string; ro
           <img src={url} alt="" className="size-24 shrink-0 rounded-xl object-cover" />
         ) : null}
         <div className={`flex ${url ? "flex-col items-start" : "w-full"} gap-1`}>
-          <label className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-dashed border-azul px-5 font-semibold text-azul has-focus-visible:outline-3 has-focus-visible:outline-azul has-disabled:opacity-50 ${url ? "" : "w-full"}`}>
+          <label className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-dashed border-urucum px-5 font-semibold text-urucum has-focus-visible:outline-3 has-focus-visible:outline-urucum has-disabled:opacity-50 ${url ? "" : "w-full"}`}>
             <Camera size={20} aria-hidden />
             {ocupado ? "Enviando…" : url ? "Trocar foto" : "Adicionar foto"}
             <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={ocupado} aria-label={url ? `Trocar ${rotulo}` : `Adicionar ${rotulo}`}

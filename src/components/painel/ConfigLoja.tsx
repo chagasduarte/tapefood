@@ -32,7 +32,7 @@ function Pausa({ loja }: { loja: Loja }) {
   }
   return (
     <section className="rounded-2xl border border-linha bg-white p-4">
-      {erro && <p role="alert" className="mb-2 rounded-xl bg-amarelo p-3">{erro}</p>}
+      {erro && <p role="alert" className="mb-2 rounded-xl bg-rapadura p-3">{erro}</p>}
       <p className={`font-semibold ${status?.aberta ? "text-aberta" : ""}`}>{status?.texto ?? "\u00a0"}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {pausada ? (
@@ -97,7 +97,7 @@ function Formulario({ loja }: { loja: Loja }) {
   );
   const marcar = (rotulo: string, marcado: boolean, aoMudar: (v: boolean) => void) => (
     <label key={rotulo} className="flex min-h-11 items-center gap-3">
-      <input type="checkbox" checked={marcado} onChange={(e) => aoMudar(e.target.checked)} className="size-5 accent-azul" /> {rotulo}
+      <input type="checkbox" checked={marcado} onChange={(e) => aoMudar(e.target.checked)} className="size-5 accent-urucum" /> {rotulo}
     </label>
   );
 
@@ -174,7 +174,7 @@ function Formulario({ loja }: { loja: Loja }) {
         {dados.formasPagamento.includes("pix") && texto("chavePix", "Chave Pix")}
       </fieldset>
 
-      {erro && <p role="alert" className="rounded-xl bg-amarelo p-4">{erro}</p>}
+      {erro && <p role="alert" className="rounded-xl bg-rapadura p-4">{erro}</p>}
       <div className="flex items-center gap-4">
         <button type="submit" disabled={enviando} className={`${principal} disabled:opacity-60`}>Salvar</button>
         <p role="status" className="font-semibold text-aberta">{salvo ? "Salvo" : ""}</p>

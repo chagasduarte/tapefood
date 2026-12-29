@@ -11,7 +11,7 @@ export default function Sacola() {
     return (
       <div className="pt-8">
         <h1 className="font-titulo text-3xl font-extrabold">Sua sacola está vazia</h1>
-        <Link href="/" className="mt-4 inline-flex min-h-12 items-center rounded-full bg-azul px-6 font-semibold text-white">Ver lojas</Link>
+        <Link href="/" className="mt-4 inline-flex min-h-12 items-center rounded-full bg-urucum px-6 font-semibold text-white">Ver lojas</Link>
       </div>
     );
   }
@@ -39,7 +39,7 @@ export default function Sacola() {
       </ul>
 
       <p className="flex justify-between py-4 text-lg font-bold"><span>Subtotal</span><span className="tabular-nums">{reais(totais(carrinho).subtotal)}</span></p>
-      <Link href="/checkout" className="flex min-h-12 items-center justify-center rounded-full bg-azul font-semibold text-white">Continuar para o pedido</Link>
+      <Link href="/checkout" className="flex min-h-12 items-center justify-center rounded-full bg-urucum font-semibold text-white">Continuar para o pedido</Link>
     </div>
   );
 }

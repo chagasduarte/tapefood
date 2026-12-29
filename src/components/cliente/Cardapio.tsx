@@ -26,7 +26,7 @@ export function Cardapio({ loja, produtos }: { loja: Loja; produtos: Produto[] }
           <img src={loja.fotoUrl} alt="" className="h-40 w-full object-cover" />
         )}
         <div className="p-4">
-          <h1 className="font-titulo text-3xl font-extrabold">{loja.nome}</h1>
+          <h1 className="font-placa text-3xl leading-snug">{loja.nome}</h1>
           <p className="text-suave">{loja.descricao}</p>
           <p className={`mt-2 font-semibold ${status?.aberta ? "text-aberta" : "text-suave"}`}>{status?.texto ?? "\u00a0"}</p>
           <p className="text-sm text-suave">Entrega em {loja.tempoMin} a {loja.tempoMax} min</p>
@@ -43,20 +43,23 @@ export function Cardapio({ loja, produtos }: { loja: Loja; produtos: Produto[] }
 
       {secoes.map((secao) => (
         <section key={secao} className="mt-7">
-          <h2 className="font-titulo text-xl font-bold">{secao}</h2>
+          <h2 className="border-b-4 border-double border-tinta/70 pb-1 font-placa text-xl">{secao}</h2>
           <ul className="mt-2 grid gap-x-6 md:grid-cols-2">
             {produtos.filter((p) => p.secao === secao).map((p) => (
               <li key={p.id} className="border-b border-linha">
                 <button type="button" disabled={p.pausado} onClick={() => setSelecionado(p)} className="flex w-full items-start justify-between gap-4 py-4 text-left disabled:opacity-50">
-                  {p.fotoUrl && (
-                    // eslint-disable-next-line @next/next/no-img-element -- já vem reduzida e em WebP do servidor
-                    <img src={p.fotoUrl} alt="" loading="lazy" className="order-last size-20 shrink-0 rounded-xl object-cover" />
-                  )}
-                  <span className="flex-1">
-                    <span className="block font-semibold">{p.nome}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-baseline gap-2">
+                      <span className="font-semibold">{p.nome}</span>
+                      <span aria-hidden className="pontilhado" />
+                      <span className="shrink-0 font-semibold tabular-nums">{p.pausado ? "Esgotado" : reais(p.preco)}</span>
+                    </span>
                     <span className="block text-sm text-suave">{p.descricao}</span>
                   </span>
-                  <span className="shrink-0 font-semibold tabular-nums">{p.pausado ? "Esgotado" : reais(p.preco)}</span>
+                  {p.fotoUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element -- já vem reduzida e em WebP do servidor
+                    <img src={p.fotoUrl} alt="" loading="lazy" className="size-20 shrink-0 rounded-xl object-cover" />
+                  )}
                 </button>
               </li>
             ))}

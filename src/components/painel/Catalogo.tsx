@@ -51,7 +51,7 @@ export function Catalogo() {
         <h1 className="font-titulo text-2xl font-extrabold">Cardápio</h1>
         <button type="button" className={principal} onClick={() => setEditando(null)}>Novo produto</button>
       </div>
-      {erro && <p role="alert" className="mt-4 rounded-xl bg-amarelo p-3">{erro}</p>}
+      {erro && <p role="alert" className="mt-4 rounded-xl bg-rapadura p-3">{erro}</p>}
       {produtos.length === 0 && <p className="mt-4 text-suave">Seu cardápio está vazio. Cadastre o primeiro produto.</p>}
 
       {secoes.map((secao) => (
@@ -72,7 +72,7 @@ export function Catalogo() {
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="flex justify-between gap-4 font-semibold">
-                      <span>{p.nome}{(p.pausado || p.estoque === 0) && <span className="ml-2 rounded-full bg-amarelo px-2 py-0.5 text-sm">Esgotado</span>}</span>
+                      <span>{p.nome}{(p.pausado || p.estoque === 0) && <span className="ml-2 rounded-full bg-rapadura px-2 py-0.5 text-sm">Esgotado</span>}</span>
                       <span className="shrink-0 tabular-nums">{reais(p.preco)}</span>
                     </div>
                     <p className="text-sm text-suave">{p.descricao}</p>

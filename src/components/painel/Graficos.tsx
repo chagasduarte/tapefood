@@ -18,7 +18,7 @@ export function Colunas({ titulo, coluna, dados, formatar }: { titulo: string; c
         {dados.map((d, i) => (
           <button key={d.rotulo} type="button" aria-label={`${d.rotulo}: ${formatar(d.valor)}`} onMouseEnter={() => setAtivo(i)} onFocus={() => setAtivo(i)} onClick={() => setAtivo(i)}
             className="flex min-w-0 flex-1 items-end justify-center">
-            <span className={`block w-full max-w-10 rounded-t ${ativo === i ? "bg-tinta" : "bg-azul"}`} style={{ height: d.valor ? `max(2px, ${(d.valor / maior) * 100}%)` : 0 }} />
+            <span className={`block w-full max-w-10 rounded-t ${ativo === i ? "bg-tinta" : "bg-urucum"}`} style={{ height: d.valor ? `max(2px, ${(d.valor / maior) * 100}%)` : 0 }} />
           </button>
         ))}
       </div>
@@ -46,7 +46,7 @@ export function Barras({ titulo, dados, formatar }: { titulo: string; dados: Bar
         {dados.map((d) => (
           <li key={d.rotulo}>
             <div className="flex justify-between gap-3 text-sm"><span>{d.rotulo}</span><span className="font-semibold tabular-nums">{formatar(d.valor)}</span></div>
-            <div aria-hidden className="mt-1 h-2"><div className="h-full rounded-r bg-azul" style={{ width: `${(d.valor / maior) * 100}%` }} /></div>
+            <div aria-hidden className="mt-1 h-2"><div className="h-full rounded-r bg-urucum" style={{ width: `${(d.valor / maior) * 100}%` }} /></div>
           </li>
         ))}
       </ul>

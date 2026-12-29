@@ -30,7 +30,7 @@ export function Vitrine({ lojas, produtos }: { lojas: Loja[]; produtos: Produto[
     <>
       <Capa />
 
-      <label className="relative z-10 -mt-6 flex items-center gap-3 rounded-2xl border border-linha bg-white px-4 shadow-lg focus-within:border-azul">
+      <label className="relative z-10 mt-4 flex items-center gap-3 rounded-2xl border border-linha bg-white px-4 shadow-sm focus-within:border-urucum">
         <Search size={20} className="text-suave" aria-hidden />
         <span className="sr-only">Buscar loja ou prato</span>
         <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar loja ou prato" className="h-12 w-full bg-transparent outline-none" />
@@ -53,13 +53,19 @@ export function Vitrine({ lojas, produtos }: { lojas: Loja[]; produtos: Produto[
             <li key={loja.slug}>
               <Link href={`/loja/${loja.slug}`} className="block h-full overflow-hidden rounded-2xl border border-linha bg-white hover:border-tinta">
                 <Toldo cor={loja.cor} fechada={status?.aberta === false} />
-                <div className="p-4 pt-3">
-                  <h2 className="font-titulo text-xl font-bold">{loja.nome}</h2>
+                <div className="flex gap-3 p-4 pt-3">
+                  <div className="min-w-0 flex-1">
+                  <h2 className="font-placa text-xl leading-snug">{loja.nome}</h2>
                   <p className="text-sm text-suave">{loja.descricao}</p>
                   <p className={`mt-3 text-sm font-semibold ${status?.aberta ? "text-aberta" : "text-suave"}`}>{status?.texto ?? "\u00a0"}</p>
                   <p className="text-sm text-suave">
                     {loja.tempoMin} a {loja.tempoMax} min, entrega a partir de {reais(Math.min(...loja.taxasPorBairro.map((t) => t.taxa)))}
                   </p>
+                  </div>
+                  {loja.fotoUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element -- já vem reduzida e em WebP do servidor
+                    <img src={loja.fotoUrl} alt="" loading="lazy" className={`size-20 shrink-0 rounded-full object-cover ${status?.aberta === false ? "grayscale" : ""}`} />
+                  )}
                 </div>
               </Link>
             </li>

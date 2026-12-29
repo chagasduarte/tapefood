@@ -70,7 +70,7 @@ export function Entrar() {
             </fieldset>
           </>
         )}
-        {erro && <p role="alert" className="rounded-xl bg-amarelo p-3">{erro}</p>}
+        {erro && <p role="alert" className="rounded-xl bg-rapadura p-3">{erro}</p>}
         <button type="submit" disabled={enviando} className={`${principal} w-full disabled:opacity-60`}>{criando ? "Criar conta" : "Entrar"}</button>
       </form>
       <button type="button" onClick={() => { setCriando(!criando); setErro(""); }} className="mt-4 min-h-11 font-semibold underline">

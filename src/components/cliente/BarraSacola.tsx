@@ -11,7 +11,7 @@ export function BarraSacola() {
   const { quantidade, subtotal } = totais(carrinho);
   return (
     <div className="sticky bottom-0 p-3">
-      <Link href="/carrinho" className="mx-auto flex max-w-xl items-center justify-between gap-3 rounded-2xl bg-azul px-5 py-4 font-semibold text-white">
+      <Link href="/carrinho" className="mx-auto flex max-w-xl items-center justify-between gap-3 rounded-2xl bg-urucum px-5 py-4 font-semibold text-white">
         <span>Ver sacola ({quantidade})</span>
         <span className="tabular-nums">{reais(subtotal)}</span>
       </Link>

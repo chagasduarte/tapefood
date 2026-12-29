@@ -94,7 +94,7 @@ export function EditorProduto({ produto, lojaSlug, secoes, aoSalvar, aoFechar }:
           <fieldset key={g.id} className="space-y-2 rounded-2xl border border-linha p-3">
             <legend className="px-1 text-sm font-semibold">Grupo de adicionais</legend>
             <label className="block text-sm font-semibold">Nome do grupo<input value={g.nome} onChange={(e) => mudarGrupo(g.id, { nome: e.target.value })} className={campo} /></label>
-            <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={g.obrigatorio} onChange={(e) => mudarGrupo(g.id, { obrigatorio: e.target.checked })} className="size-5 accent-azul" /> Cliente precisa escolher 1</label>
+            <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={g.obrigatorio} onChange={(e) => mudarGrupo(g.id, { obrigatorio: e.target.checked })} className="size-5 accent-urucum" /> Cliente precisa escolher 1</label>
             {!g.obrigatorio && (
               <label className="block text-sm font-semibold">Máximo de escolhas<input type="number" min={1} value={g.max || ""} onChange={(e) => mudarGrupo(g.id, { max: Number(e.target.value) })} className={campo} /></label>
             )}
@@ -113,7 +113,7 @@ export function EditorProduto({ produto, lojaSlug, secoes, aoSalvar, aoFechar }:
         ))}
         <button type="button" className={secundario} onClick={() => setGrupos((gs) => [...gs, { id: novoId(), nome: "", obrigatorio: false, max: 1, opcoes: [{ id: novoId(), nome: "", preco: "" }] }])}>Adicionar grupo de adicionais</button>
 
-        {erro && <p role="alert" className="rounded-xl bg-amarelo p-3">{erro}</p>}
+        {erro && <p role="alert" className="rounded-xl bg-rapadura p-3">{erro}</p>}
         <div className="flex gap-3 pt-2">
           <button type="submit" disabled={salvando || enviandoFoto} className={`${principal} disabled:opacity-60`}>Salvar produto</button>
           <button type="button" onClick={() => ref.current?.close()} className="min-h-11 font-semibold underline">Fechar sem salvar</button>

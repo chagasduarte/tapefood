@@ -53,7 +53,7 @@ function Cartao({ pedido, agora, mudar }: { pedido: Pedido; agora: Date | null; 
           <li key={i.id}>
             <span className="font-semibold">{i.quantidade}x {i.nome}</span>
             {i.adicionais.length > 0 && <span className="block text-sm text-suave">{i.adicionais.join(", ")}</span>}
-            {i.observacao && <span className="mt-1 block rounded-lg bg-amarelo px-2 py-1 text-sm">{i.observacao}</span>}
+            {i.observacao && <span className="mt-1 block rounded-lg bg-rapadura px-2 py-1 text-sm">{i.observacao}</span>}
           </li>
         ))}
       </ul>
@@ -72,7 +72,7 @@ function Cartao({ pedido, agora, mudar }: { pedido: Pedido; agora: Date | null; 
 
       {proximo && !cancelando && (
         <div className="mt-3 flex items-center gap-3">
-          <button type="button" disabled={enviando} onClick={() => avancar(proximo)} className="disabled:opacity-60 min-h-12 flex-1 rounded-full bg-azul px-4 font-semibold text-white">{ACAO[proximo]}</button>
+          <button type="button" disabled={enviando} onClick={() => avancar(proximo)} className="disabled:opacity-60 min-h-12 flex-1 rounded-full bg-urucum px-4 font-semibold text-white">{ACAO[proximo]}</button>
           <button type="button" onClick={() => setCancelando(true)} className="min-h-11 text-sm font-semibold underline">Cancelar</button>
         </div>
       )}
@@ -151,7 +151,7 @@ export function Pedidos() {
       </div>
 
       {semConexao && <p role="alert" className="mt-4 rounded-xl bg-erro p-3 font-semibold text-white">Sem conexão. Pedidos novos podem não estar aparecendo.</p>}
-      {erro && <p role="alert" className="mt-4 rounded-xl bg-amarelo p-3">{erro}</p>}
+      {erro && <p role="alert" className="mt-4 rounded-xl bg-rapadura p-3">{erro}</p>}
       {!recebidos && !semConexao && <p className="mt-4 text-suave">Carregando pedidos…</p>}
 
       <div className="mt-4 grid items-start gap-6 lg:grid-cols-3">

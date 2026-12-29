@@ -1,18 +1,23 @@
 @import "tailwindcss";
 
+/* Cores de Taperuaba, tiradas da foto da Pedra da Andorinha. Ver DESIGN.md. */
 @theme {
-  --color-tinta: #14213d;
-  --color-suave: #566078;
-  --color-linha: #dde1ea;
-  --color-fundo: #f5f6f9;
-  --color-azul: #1f3a93;
-  --color-amarelo: #ffc933;
-  /* azul do céu na foto da capa */
-  --color-ceu: #1e4677;
-  --color-aberta: #17703f;
+  --color-tinta: #2a211c;
+  --color-suave: #665a50;
+  --color-linha: #e4ddd3;
+  --color-fundo: #f4f2ee;
+  /* céu: faixa do topo */
+  --color-ceu: #1d4a7a;
+  /* ocre queimado da pedra: ações */
+  --color-urucum: #a3461c;
+  --color-rapadura: #f2b441;
+  /* mandacaru: loja aberta */
+  --color-aberta: #2d6a39;
   --color-erro: #b3261e;
   --font-sans: "Figtree Variable", system-ui, sans-serif;
   --font-titulo: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  /* letra de placa pintada: nome do app, das lojas e das seções do cardápio */
+  --font-placa: "Alfa Slab One", var(--font-titulo);
 }
 
 @layer base {
@@ -31,7 +36,13 @@
     radial-gradient(12px at 12px 0, #000 98%, #0000) bottom left / 24px 12px repeat-x;
 }
 
-/* no celular, o topo da foto se desfaz no azul do título */
-@media (width < 40rem) {
-  .ceu-funde { mask: linear-gradient(#0000, #000 22%); }
+/* toalha xadrez de mesa de restaurante, fechando a faixa do céu */
+.toalha {
+  background:
+    repeating-linear-gradient(90deg, rgb(163 70 28 / .5) 0 8px, #0000 8px 16px),
+    repeating-linear-gradient(rgb(163 70 28 / .5) 0 8px, #0000 8px 16px),
+    #fff;
 }
+
+/* pontilhado de cardápio, do nome do prato até o preço */
+.pontilhado { flex: 1; min-width: 1rem; border-bottom: 2px dotted #c3b8a9; translate: 0 -.3em; }

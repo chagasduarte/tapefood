@@ -1,5 +1,5 @@
 export const campo = "mt-1 h-11 w-full rounded-xl border border-linha bg-white px-3 font-normal";
-export const principal = "min-h-12 rounded-full bg-azul px-6 font-semibold text-white";
+export const principal = "min-h-12 rounded-full bg-urucum px-6 font-semibold text-white";
 export const secundario = "min-h-11 rounded-full border border-linha bg-white px-4 text-sm font-semibold";
 
 /** Aceita "12,50", "R$ 12,50", "1.200,00" e "12.50". Texto inválido -> NaN. */

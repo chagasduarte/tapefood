@@ -61,7 +61,7 @@ export function Vendas() {
       </div>
 
       {exemplo && (
-        <p role="status" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amarelo p-3 font-semibold">
+        <p role="status" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-rapadura p-3 font-semibold">
           Dados de exemplo. Não são vendas da sua loja.
           <button type="button" className={secundario} onClick={() => setExemplo(false)}>Voltar aos meus dados</button>
         </p>

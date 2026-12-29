@@ -35,12 +35,12 @@ export function MeusPedidos({ produtos }: { produtos: Produto[] }) {
   return (
     <div className="mx-auto max-w-xl pt-6">
       <h1 className="font-titulo text-3xl font-extrabold">Meus pedidos</h1>
-      {semConexao && <p role="status" className="mt-2 rounded-xl bg-amarelo p-3 text-sm">Sem conexão. Tentando de novo…</p>}
+      {semConexao && <p role="status" className="mt-2 rounded-xl bg-rapadura p-3 text-sm">Sem conexão. Tentando de novo…</p>}
       {!pedidos && !semConexao && <p className="mt-2 text-suave">Carregando…</p>}
       {pedidos?.length === 0 && (
         <>
           <p className="mt-2 text-suave">Você ainda não fez pedidos neste aparelho.</p>
-          <Link href="/" className="mt-4 inline-flex min-h-12 items-center rounded-full bg-azul px-6 font-semibold text-white">Ver lojas</Link>
+          <Link href="/" className="mt-4 inline-flex min-h-12 items-center rounded-full bg-urucum px-6 font-semibold text-white">Ver lojas</Link>
         </>
       )}
       <ul className="mt-4 space-y-3">
@@ -53,7 +53,7 @@ export function MeusPedidos({ produtos }: { produtos: Produto[] }) {
               <Link href={`/pedido/${p.id}`} className="inline-flex min-h-11 items-center font-semibold underline">Ver pedido</Link>
               <button type="button" onClick={() => repetir(p)} className="min-h-11 font-semibold underline">Pedir de novo</button>
             </div>
-            {aviso.id === p.id && <p role="alert" className="mt-2 rounded-xl bg-amarelo p-3 text-sm">{aviso.texto}</p>}
+            {aviso.id === p.id && <p role="alert" className="mt-2 rounded-xl bg-rapadura p-3 text-sm">{aviso.texto}</p>}
           </li>
         ))}
       </ul>

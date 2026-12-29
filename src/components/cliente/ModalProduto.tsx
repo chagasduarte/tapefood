@@ -73,7 +73,7 @@ export function ModalProduto({ loja, produto, aberta, aoFechar }: { loja: Loja; 
               return (
                 <label key={o.id} className="flex min-h-11 items-center gap-3 has-disabled:opacity-40">
                   <input type={g.min === 1 && g.max === 1 ? "radio" : "checkbox"} name={g.id} checked={marcada}
-                    disabled={!marcada && cheio} onChange={() => alternar(g.id, o.id, g.max)} className="size-5 accent-azul" />
+                    disabled={!marcada && cheio} onChange={() => alternar(g.id, o.id, g.max)} className="size-5 accent-urucum" />
                   <span className="flex-1">{o.nome}</span>
                   {o.preco > 0 && <span className="text-sm text-suave">+ {reais(o.preco)}</span>}
                 </label>
@@ -95,14 +95,14 @@ export function ModalProduto({ loja, produto, aberta, aoFechar }: { loja: Loja; 
         ) : (
           <>
             {confirmarTroca && (
-              <p role="alert" className="mb-3 rounded-xl bg-amarelo p-3 text-sm">
+              <p role="alert" className="mb-3 rounded-xl bg-rapadura p-3 text-sm">
                 Sua sacola tem itens de {carrinho?.lojaNome}. Ao trocar de loja, eles são removidos.
               </p>
             )}
             <div className="flex items-center gap-3">
               <Contador valor={quantidade} rotulo="quantidade" aoMudar={setQuantidade} />
               <button type="button" onClick={confirmar} disabled={!!pendente}
-                className="min-h-12 flex-1 rounded-full bg-azul px-4 font-semibold text-white disabled:bg-linha disabled:text-suave">
+                className="min-h-12 flex-1 rounded-full bg-urucum px-4 font-semibold text-white disabled:bg-linha disabled:text-suave">
                 {pendente ? `Escolha: ${pendente.nome.toLowerCase()}` : `${confirmarTroca ? "Trocar e adicionar" : "Adicionar"} ${reais(precoUnitario * quantidade)}`}
               </button>
             </div>

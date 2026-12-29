@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/figtree";
+import "@fontsource/alfa-slab-one";
 import "./globals.css";
 import { RegistrarSW } from "@/components/RegistrarSW";
 
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "TapeFoods" },
 };
 
-export const viewport: Viewport = { themeColor: "#ffc933" };
+export const viewport: Viewport = { themeColor: "#1d4a7a" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

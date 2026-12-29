@@ -46,7 +46,7 @@ export function Acompanhamento({ lojas }: { lojas: Loja[] }) {
         <p className="text-suave">Pedido nº {pedido.numero} em {pedido.lojaNome}</p>
       </div>
 
-      {semConexao && <p role="status" className="rounded-xl bg-amarelo p-3 text-sm">Sem conexão: o status pode estar desatualizado.</p>}
+      {semConexao && <p role="status" className="rounded-xl bg-rapadura p-3 text-sm">Sem conexão: o status pode estar desatualizado.</p>}
 
       {pedido.status === "cancelado" && pedido.motivoCancelamento && <p>Motivo: {pedido.motivoCancelamento}</p>}
 
@@ -62,7 +62,7 @@ export function Acompanhamento({ lojas }: { lojas: Loja[] }) {
       )}
 
       {loja && pedido.pagamento.forma === "pix" && pedido.status !== "cancelado" && (
-        <div className="rounded-2xl bg-amarelo p-4">
+        <div className="rounded-2xl bg-rapadura p-4">
           <p className="font-semibold">Pague {reais(pedido.total)} por Pix para {loja.nome}</p>
           <p className="break-all py-2 select-all">{loja.chavePix}</p>
           <button type="button" onClick={() => copiar(loja.chavePix)} className="min-h-11 rounded-full bg-tinta px-5 font-semibold text-white">Copiar chave</button>
@@ -72,7 +72,7 @@ export function Acompanhamento({ lojas }: { lojas: Loja[] }) {
 
       {loja && (
         <a href={`https://wa.me/${loja.whatsapp}?text=${encodeURIComponent(mensagem)}`} target="_blank" rel="noopener noreferrer"
-          className="flex min-h-12 items-center justify-center rounded-full bg-azul font-semibold text-white">
+          className="flex min-h-12 items-center justify-center rounded-full bg-urucum font-semibold text-white">
           Falar com a loja no WhatsApp
         </a>
       )}
