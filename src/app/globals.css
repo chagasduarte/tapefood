@@ -11,6 +11,9 @@
   /* ocre queimado da pedra: ações */
   --color-urucum: #a3461c;
   --color-rapadura: #f2b441;
+  /* sombra e luz do símbolo da pedra */
+  --color-pedra: #cb9459;
+  --color-pedra-luz: #f8dfa6;
   /* mandacaru: loja aberta */
   --color-aberta: #2d6a39;
   --color-erro: #b3261e;
@@ -25,15 +28,16 @@
   body { background: var(--color-fundo); color: var(--color-tinta); overflow-x: clip; }
   button { cursor: pointer; }
   button:disabled { cursor: default; }
-  :focus-visible { outline: 3px solid var(--color-azul); outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--color-ceu); outline-offset: 2px; }
+  .bg-ceu :focus-visible, .bg-tinta :focus-visible { outline-color: var(--color-rapadura); }
 }
 
-/* listras + barrado ondulado na parte de baixo */
+/* listras + barrado ondulado; "round" ajusta a largura para a última listra nunca sair cortada */
 .toldo {
-  background: repeating-linear-gradient(90deg, var(--cor) 0 24px, color-mix(in srgb, var(--cor) 72%, white) 24px 48px);
+  background: linear-gradient(90deg, var(--cor) 50%, color-mix(in srgb, var(--cor) 72%, white) 50%) 0 0 / 48px 100% round;
   mask:
     linear-gradient(#000 0 0) top / 100% calc(100% - 12px) no-repeat,
-    radial-gradient(12px at 12px 0, #000 98%, #0000) bottom left / 24px 12px repeat-x;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 12' preserveAspectRatio='none'%3E%3Cpath d='M0 0a12 12 0 0 0 24 0a12 12 0 0 0 24 0z'/%3E%3C/svg%3E") bottom left / 48px 12px round no-repeat;
 }
 
 /* toalha xadrez de mesa de restaurante, fechando a faixa do céu */

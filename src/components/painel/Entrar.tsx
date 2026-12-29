@@ -3,6 +3,8 @@ import { useState } from "react";
 import { CamposEndereco, ENDERECO_VAZIO } from "./CamposEndereco";
 import { mensagemDe } from "./chamar";
 import { campo, principal } from "./estilos";
+import Link from "next/link";
+import { Pedra } from "@/components/ui/Pedra";
 import { cadastrarLoja, entrar } from "@/lib/actions/auth";
 import type { Categoria } from "@/lib/types";
 
@@ -49,6 +51,13 @@ export function Entrar() {
   );
 
   return (
+    <>
+    <header className="bg-ceu text-white">
+      <div className="mx-auto max-w-sm px-6 py-2">
+        <Link href="/" className="inline-flex min-h-11 items-center gap-2 font-placa text-2xl text-rapadura"><Pedra className="size-9" />TapeFoods</Link>
+      </div>
+      <div aria-hidden className="toalha h-6" />
+    </header>
     <main className="mx-auto w-full max-w-sm p-6">
       <h1 className="font-titulo text-3xl font-extrabold">{criando ? "Cadastrar minha loja" : "Painel da loja"}</h1>
       <form key={String(criando)} onSubmit={enviar} className="mt-5 space-y-3">
@@ -77,5 +86,6 @@ export function Entrar() {
         {criando ? "Já tenho conta" : "Cadastrar minha loja"}
       </button>
     </main>
+    </>
   );
 }

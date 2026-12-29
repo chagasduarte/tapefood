@@ -8,6 +8,7 @@ import { conferirItens } from "@/lib/itens";
 import { usePedidos } from "@/lib/services/pedidos";
 import { NOME_STATUS } from "@/lib/status";
 import { useMontado } from "@/lib/useMontado";
+import { PedraContorno } from "@/components/ui/Pedra";
 import type { PedidoPublico, Produto } from "@/lib/types";
 
 export function MeusPedidos({ produtos }: { produtos: Produto[] }) {
@@ -39,6 +40,7 @@ export function MeusPedidos({ produtos }: { produtos: Produto[] }) {
       {!pedidos && !semConexao && <p className="mt-2 text-suave">Carregando…</p>}
       {pedidos?.length === 0 && (
         <>
+          <PedraContorno className="mt-6 size-20 text-ceu" />
           <p className="mt-2 text-suave">Você ainda não fez pedidos neste aparelho.</p>
           <Link href="/" className="mt-4 inline-flex min-h-12 items-center rounded-full bg-urucum px-6 font-semibold text-white">Ver lojas</Link>
         </>

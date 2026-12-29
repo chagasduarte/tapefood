@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { chamar } from "./chamar";
 import { principal } from "./estilos";
+import { Pedra } from "@/components/ui/Pedra";
 import { sair } from "@/lib/actions/auth";
 import { meuPainel } from "@/lib/actions/loja";
 import type { Loja, Produto, SituacaoCadastro } from "@/lib/types";
@@ -73,7 +74,7 @@ function Area({ children, rota }: { children: React.ReactNode; rota: string }) {
       <header className="bg-tinta text-white">
         <div className="mx-auto max-w-5xl px-4">
           <div className="flex items-center justify-between gap-3 pt-2">
-            <p className="font-titulo text-xl font-bold">{dados.loja.nome}</p>
+            <p className="flex min-w-0 items-center gap-2 font-titulo text-xl font-bold"><Pedra className="size-8 shrink-0" />{dados.loja.nome}</p>
             <button type="button" onClick={encerrar} className="min-h-11 text-sm font-semibold underline">Sair</button>
           </div>
           <nav className="flex gap-1 overflow-x-auto">
