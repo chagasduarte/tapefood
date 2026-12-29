@@ -8,7 +8,7 @@ import { RegistrarSW } from "@/components/RegistrarSW";
 export const metadata: Metadata = {
   title: "TapeFoods",
   description: "Peça direto do comércio da sua cidade.",
-  icons: { icon: "/icones/192.png", apple: "/icones/apple.png" },
+  icons: { icon: [{ url: "/icones/icone.svg", type: "image/svg+xml" }, { url: "/icones/192.png", sizes: "192x192", type: "image/png" }], apple: "/icones/apple.png" },
   appleWebApp: { capable: true, title: "TapeFoods" },
 };
 

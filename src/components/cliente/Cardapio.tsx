@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Bike, Clock } from "lucide-react";
 import { ModalProduto } from "./ModalProduto";
+import { Prato } from "@/components/ui/Prato";
 import { Toldo } from "@/components/ui/Toldo";
 import { reais } from "@/lib/formato";
 import { situacao } from "@/lib/horario";
@@ -26,18 +27,26 @@ export function Cardapio({ loja, produtos }: { loja: Loja; produtos: Produto[] }
           <img src={loja.fotoUrl} alt="" className="h-40 w-full object-cover" />
         )}
         <div className="p-4">
-          <h1 className="font-placa text-3xl leading-snug">{loja.nome}</h1>
-          <p className="text-suave">{loja.descricao}</p>
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <h1 className="font-placa text-3xl leading-tight">{loja.nome}</h1>
+              <p className="mt-1 text-suave">{loja.descricao}</p>
+            </div>
+            {!loja.fotoUrl && <Prato loja={loja} fechada={status?.aberta === false} />}
+          </div>
           <p className={`mt-2 font-semibold ${status?.aberta ? "text-aberta" : "text-suave"}`}>{status?.texto ?? "\u00a0"}</p>
-          <p className="text-sm text-suave">Entrega em {loja.tempoMin} a {loja.tempoMax} min</p>
-          <details className="mt-2 text-sm">
+          <p className="mt-1 flex flex-wrap gap-x-4 text-sm text-suave">
+            <span className="inline-flex items-center gap-1.5"><Clock size={15} aria-hidden />{loja.tempoMin} a {loja.tempoMax} min</span>
+            {!loja.aceitaEntrega && <span className="inline-flex items-center gap-1.5"><Bike size={16} aria-hidden />Só retirada</span>}
+          </p>
+          {loja.aceitaEntrega && loja.taxasPorBairro.length > 0 && <details className="mt-2 text-sm">
             <summary className="cursor-pointer py-2 font-semibold">Taxa de entrega por bairro</summary>
             <ul className="max-w-xs">
               {loja.taxasPorBairro.map((t) => (
                 <li key={t.bairro} className="flex justify-between py-1"><span>{t.bairro}</span><span className="tabular-nums">{reais(t.taxa)}</span></li>
               ))}
             </ul>
-          </details>
+          </details>}
         </div>
       </div>
 
