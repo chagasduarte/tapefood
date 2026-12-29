@@ -1,4 +1,5 @@
 "use client";
+import { ImageOff } from "lucide-react";
 import { useState } from "react";
 import { EditorProduto } from "./EditorProduto";
 import { usePainel } from "./Shell";
@@ -54,11 +55,24 @@ export function Catalogo() {
           <ul>
             {produtos.filter((p) => p.secao === secao).map((p) => (
               <li key={p.id} className="border-b border-linha py-3">
-                <div className="flex justify-between gap-4 font-semibold">
-                  <span>{p.nome}{p.pausado && <span className="ml-2 rounded-full bg-amarelo px-2 py-0.5 text-sm">Esgotado</span>}</span>
-                  <span className="tabular-nums">{reais(p.preco)}</span>
+                <div className="flex gap-3">
+                  {p.fotoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- já vem reduzida e em WebP do servidor
+                    <img src={p.fotoUrl} alt={`Foto de ${p.nome}`} loading="lazy" className="size-20 shrink-0 rounded-xl object-cover" />
+                  ) : (
+                    <span className="grid size-20 shrink-0 place-content-center justify-items-center gap-1 rounded-xl border border-dashed border-linha text-xs text-suave">
+                      <ImageOff size={20} aria-hidden />
+                      Sem foto
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex justify-between gap-4 font-semibold">
+                      <span>{p.nome}{p.pausado && <span className="ml-2 rounded-full bg-amarelo px-2 py-0.5 text-sm">Esgotado</span>}</span>
+                      <span className="shrink-0 tabular-nums">{reais(p.preco)}</span>
+                    </div>
+                    <p className="text-sm text-suave">{p.descricao}</p>
+                  </div>
                 </div>
-                <p className="text-sm text-suave">{p.descricao}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <button type="button" className={secundario} onClick={() => pausar(p)}>{p.pausado ? "Voltar a vender" : "Marcar como esgotado"}</button>
                   <button type="button" className={secundario} onClick={() => setEditando(p)}>Editar</button>
