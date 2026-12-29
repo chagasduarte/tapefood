@@ -1,11 +1,8 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 
+export const metadata: Metadata = { title: "Página não encontrada | TapeFoods" };
+
+// O Next carrega esta página junto com todas as outras: o jogo fica num quadro para o código dele só baixar aqui.
 export default function NaoEncontrada() {
-  return (
-    <main className="mx-auto w-full max-w-xl px-4 pt-12">
-      <h1 className="font-titulo text-3xl font-extrabold">Não encontramos essa página</h1>
-      <p className="mt-2 text-suave">O link pode estar errado ou a loja saiu do TapeFoods.</p>
-      <Link href="/" className="mt-6 inline-flex min-h-12 items-center rounded-full bg-azul px-6 font-semibold text-white">Ver lojas</Link>
-    </main>
-  );
+  return <iframe src="/offline.html?perdida" title="Não encontramos essa página" className="fixed inset-0 z-50 h-dvh w-full border-0" />;
 }

@@ -1,5 +1,5 @@
 /* Só guarda a tela de "sem conexão" e o joguinho dela. Pedidos, painel e preços sempre vêm da rede. */
-const CACHE = "tapefoods-v2";
+const CACHE = "tapefoods-v3";
 const OFFLINE = "/offline.html";
 const ARQUIVOS = [OFFLINE, "/offline/jogo.mjs", "/offline/regras.mjs"];
 

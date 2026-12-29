@@ -12,6 +12,8 @@ const recordeNaTela = document.getElementById("recorde");
 const modelo = document.getElementById("pato");
 
 const toque = !matchMedia("(pointer: fine)").matches;
+/** a mesma tela serve de "página não encontrada", dentro de um quadro (src/app/not-found.tsx) */
+const perdida = new URLSearchParams(location.search).has("perdida");
 /** o dedo cobre o que está embaixo dele: a marmita fica um pouco acima */
 const ACIMA = toque ? 64 : 0;
 
@@ -28,7 +30,15 @@ recordeNaTela.textContent = recorde;
 
 const item = toque ? marmita : cursor;
 item.hidden = false;
-if (!toque) document.getElementById("convite").textContent = "Enquanto ela não volta, proteja o seu cursor do pato.";
+const convite = document.getElementById("convite");
+if (!toque) convite.textContent = "Enquanto ela não volta, proteja o seu cursor do pato.";
+if (perdida) {
+  document.title = "Página não encontrada | TapeFoods";
+  document.getElementById("titulo").textContent = "Não encontramos essa página";
+  convite.textContent = `O link pode estar errado ou a loja saiu do TapeFoods. Já que está aqui, proteja ${toque ? "a sua marmita" : "o seu cursor"} do pato.`;
+  const lojas = Object.assign(document.createElement("a"), { id: "voltar", className: "botao", href: "/", target: "_top", textContent: "Ver lojas" });
+  document.getElementById("voltar").replaceWith(lojas);
+}
 
 function mover(e) {
   if (toque && !presente) return;
@@ -39,7 +49,7 @@ function mover(e) {
 }
 
 palco.addEventListener("pointerdown", (e) => {
-  if (e.target.closest("button")) return;
+  if (e.target.closest("button, a")) return;
   if (toque) {
     palco.setPointerCapture(e.pointerId);
     presente = true;
@@ -116,6 +126,7 @@ requestAnimationFrame(quadro);
 
 // não recarrega sozinho, para não interromper a partida
 addEventListener("online", () => {
+  if (perdida) return;
   document.getElementById("titulo").textContent = "A internet voltou";
   document.getElementById("voltar").textContent = "Voltar ao TapeFoods";
 });
