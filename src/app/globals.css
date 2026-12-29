@@ -7,6 +7,8 @@
   --color-fundo: #f5f6f9;
   --color-azul: #1f3a93;
   --color-amarelo: #ffc933;
+  /* azul do céu na foto da capa */
+  --color-ceu: #1e4677;
   --color-aberta: #17703f;
   --color-erro: #b3261e;
   --font-sans: "Figtree Variable", system-ui, sans-serif;
@@ -14,7 +16,8 @@
 }
 
 @layer base {
-  body { background: var(--color-fundo); color: var(--color-tinta); }
+  /* clip (e não hidden) não quebra o sticky; a capa vai de borda a borda */
+  body { background: var(--color-fundo); color: var(--color-tinta); overflow-x: clip; }
   button { cursor: pointer; }
   button:disabled { cursor: default; }
   :focus-visible { outline: 3px solid var(--color-azul); outline-offset: 2px; }
@@ -26,4 +29,9 @@
   mask:
     linear-gradient(#000 0 0) top / 100% calc(100% - 12px) no-repeat,
     radial-gradient(12px at 12px 0, #000 98%, #0000) bottom left / 24px 12px repeat-x;
+}
+
+/* no celular, o topo da foto se desfaz no azul do título */
+@media (width < 40rem) {
+  .ceu-funde { mask: linear-gradient(#0000, #000 22%); }
 }

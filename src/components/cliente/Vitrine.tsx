@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Search } from "lucide-react";
+import { Capa } from "./Capa";
 import { Toldo } from "@/components/ui/Toldo";
 import { reais, semAcento } from "@/lib/formato";
 import { situacao } from "@/lib/horario";
@@ -27,9 +28,9 @@ export function Vitrine({ lojas, produtos }: { lojas: Loja[]; produtos: Produto[
 
   return (
     <>
-      <h1 className="pt-6 font-titulo text-3xl font-extrabold leading-tight sm:text-4xl">Peça direto do comércio da cidade</h1>
+      <Capa />
 
-      <label className="mt-5 flex items-center gap-3 rounded-2xl border border-linha bg-white px-4 focus-within:border-azul">
+      <label className="relative z-10 -mt-6 flex items-center gap-3 rounded-2xl border border-linha bg-white px-4 shadow-lg focus-within:border-azul">
         <Search size={20} className="text-suave" aria-hidden />
         <span className="sr-only">Buscar loja ou prato</span>
         <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar loja ou prato" className="h-12 w-full bg-transparent outline-none" />
